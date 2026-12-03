@@ -1,0 +1,8 @@
+{
+  "app": {
+    "[project]/src/app/[[...view]]/page": []
+  },
+  "appUsingSizeAdjust": true,
+  "pages": {},
+  "pagesUsingSizeAdjust": false
+}

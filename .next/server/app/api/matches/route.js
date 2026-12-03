@@ -1,0 +1,13 @@
+var R=require("../../../chunks/[turbopack]_runtime.js")("server/app/api/matches/route.js")
+R.c("server/chunks/[root-of-the-server]__00609shfrbm10._.js")
+R.c("server/chunks/src_shared_pens_ts_13zv2gho0q4nw._.js")
+R.c("server/chunks/_0c9017285t7rg._.js")
+R.c("server/chunks/src_db_schema_ts_1v71cyrqi2qt9._.js")
+R.c("server/chunks/node_modules_drizzle-orm_0py88krt_zggz._.js")
+R.c("server/chunks/node_modules_zod_v4_classic_external_0cradpuc4fjmm.js")
+R.c("server/chunks/[root-of-the-server]__0d3u4h11ez-lf._.js")
+R.c("server/chunks/_0avwcbik2i9ja._.js")
+R.c("server/chunks/_0d08nlqhe56u1._.js")
+R.c("server/chunks/_next-internal_server_app_api_matches_route_actions_15uug6wmvyfxz.js")
+R.m(74019)
+module.exports=R.m(74019).exports

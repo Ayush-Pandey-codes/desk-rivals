@@ -1,0 +1,12 @@
+var R=require("../../../chunks/[turbopack]_runtime.js")("server/app/api/social/route.js")
+R.c("server/chunks/[root-of-the-server]__042_skqv7qmj8._.js")
+R.c("server/chunks/node_modules_next_0imguf06dryng._.js")
+R.c("server/chunks/node_modules_zod_v4_classic_0neb93bfe0hw8._.js")
+R.c("server/chunks/node_modules_zod_v4_core_0yfsh0dphquad._.js")
+R.c("server/chunks/node_modules_zod_v4_locales_0on3-qho2_wkm._.js")
+R.c("server/chunks/node_modules_drizzle-orm_1nmui4k_yy4g0._.js")
+R.c("server/chunks/node_modules_matter-js_build_matter_13xeb8er1ogq_.js")
+R.c("server/chunks/[externals]_pg_1ve3oz33vol1o._.js")
+R.c("server/chunks/_next-internal_server_app_api_social_route_actions_1_3c6qn83fakb.js")
+R.m("[project]/node_modules/next/dist/esm/build/templates/app-route.js { INNER_APP_ROUTE => \"[project]/src/app/api/social/route.ts [app-route] (ecmascript)\" } [app-route] (ecmascript)")
+module.exports=R.m("[project]/node_modules/next/dist/esm/build/templates/app-route.js { INNER_APP_ROUTE => \"[project]/src/app/api/social/route.ts [app-route] (ecmascript)\" } [app-route] (ecmascript)").exports

@@ -1,0 +1,21 @@
+{"timestamp":"00:00:01.438","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:00:08.527","source":"Server","level":"LOG","message":"○ Compiling /[[...view]] ..."}
+{"timestamp":"00:00:11.749","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:00:13.190","source":"Server","level":"ERROR","message":"(node:17828) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.\nIn the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.\n\nTo prepare for this change:\n- If you want the current behavior, explicitly use 'sslmode=verify-full'\n- If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'\n\nSee https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.\n(Use `node --trace-warnings ...` to show where the warning was created)"}
+{"timestamp":"00:00:23.626","source":"Browser","level":"ERROR","message":"Failed to process file: image \"wood:oak\" "}
+{"timestamp":"00:00:23.627","source":"Server","level":"ERROR","message":"[browser] \"Failed to process file: image \\\"wood:oak\\\"\" \"\""}
+{"timestamp":"00:00:24.046","source":"Browser","level":"ERROR","message":"Failed to process file: image \"floor\" "}
+{"timestamp":"00:00:24.046","source":"Server","level":"ERROR","message":"[browser] \"Failed to process file: image \\\"floor\\\"\" \"\""}
+{"timestamp":"00:00:42.548","source":"Browser","level":"ERROR","message":"Failed to process file: image \"wood:oak\" "}
+{"timestamp":"00:00:42.549","source":"Server","level":"ERROR","message":"[browser] \"Failed to process file: image \\\"wood:oak\\\"\" \"\""}
+{"timestamp":"00:00:42.551","source":"Browser","level":"ERROR","message":"Failed to process file: image \"floor\" "}
+{"timestamp":"00:00:42.552","source":"Server","level":"ERROR","message":"[browser] \"Failed to process file: image \\\"floor\\\"\" \"\""}
+{"timestamp":"00:01:11.831","source":"Browser","level":"ERROR","message":"Failed to process file: image \"wood:oak\" "}
+{"timestamp":"00:01:11.831","source":"Server","level":"ERROR","message":"[browser] \"Failed to process file: image \\\"wood:oak\\\"\" \"\""}
+{"timestamp":"00:01:11.832","source":"Browser","level":"ERROR","message":"Failed to process file: image \"floor\" "}
+{"timestamp":"00:01:11.832","source":"Server","level":"ERROR","message":"[browser] \"Failed to process file: image \\\"floor\\\"\" \"\""}
+{"timestamp":"00:01:48.621","source":"Browser","level":"ERROR","message":"Failed to process file: image \"wood:oak\" "}
+{"timestamp":"00:01:48.622","source":"Server","level":"ERROR","message":"[browser] \"Failed to process file: image \\\"wood:oak\\\"\" \"\""}
+{"timestamp":"00:01:48.622","source":"Browser","level":"ERROR","message":"Failed to process file: image \"floor\" "}
+{"timestamp":"00:01:48.623","source":"Server","level":"ERROR","message":"[browser] \"Failed to process file: image \\\"floor\\\"\" \"\""}
+{"timestamp":"00:02:28.557","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}

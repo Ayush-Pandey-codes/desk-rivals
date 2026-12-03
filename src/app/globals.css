@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #121110;
+  --color-panel: #1b1917;
+  --color-panel2: #23201d;
+  --color-line: #2f2a25;
+  --color-wood: #8a5a34;
+  --color-woodlight: #b98554;
+  --color-gold: #e8b84a;
+  --color-goldsoft: #f3d68a;
+  --color-ink: #f2ede6;
+  --color-muted: #a39a8e;
+  --color-danger: #e0564a;
+  --color-ok: #58c98b;
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
+}
+
+html,
+body {
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  background-image:
+    radial-gradient(1100px 520px at 50% -8%, rgba(138, 90, 52, 0.2), transparent 62%),
+    radial-gradient(900px 600px at 100% 110%, rgba(232, 184, 74, 0.06), transparent 60%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(232, 184, 74, 0.3);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #151311;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3a332c;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #51463b;
+}
+
+input[type="range"] {
+  accent-color: #e8b84a;
+}

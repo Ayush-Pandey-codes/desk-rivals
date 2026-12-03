@@ -1,0 +1,341 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Check, Copy, Crown, Loader2, LogOut, Swords, UserPlus, Users, Wifi, X } from "lucide-react";
+import { api, useAsync, useRealtime } from "@/lib/api";
+import { Avatar, Badge, Button, Card, Empty, Spinner, useApp } from "@/components/shell";
+import { tierColor } from "@/shared/progression";
+import type { FriendView, InviteView, RealtimeEvent, RoomView } from "@/shared/types";
+
+type QueueKind = "casual" | "ranked";
+
+interface OnlineState {
+  room: RoomView | null;
+  queue: { status: "idle" | "searching" | "matched"; matchId: string | null; since: number | null; kind: QueueKind | null };
+}
+
+export function OnlineLobby() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const { user, toast } = useApp();
+  const [room, setRoom] = useState<RoomView | null>(null);
+  const [friends, setFriends] = useState<FriendView[]>([]);
+  const [invites, setInvites] = useState<InviteView[]>([]);
+  const [searching, setSearching] = useState<QueueKind | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [codeInput, setCodeInput] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+  const joinedRef = useRef<string | null>(null);
+  const searchStart = useRef<number>(0);
+
+  const load = useCallback(async () => {
+    try {
+      const [o, f, i] = await Promise.all([
+        api<OnlineState>("/api/online"),
+        api<{ friends: FriendView[] }>("/api/social?view=friends"),
+        api<{ invites: InviteView[] }>("/api/social?view=invites"),
+      ]);
+      setRoom(o.room);
+      setFriends(f.friends);
+      setInvites(i.invites);
+      if (o.queue.status === "matched" && o.queue.matchId) {
+        router.push(`/match/${o.queue.matchId}`);
+      } else if (o.queue.status === "searching" && o.queue.kind) {
+        setSearching(o.queue.kind);
+        searchStart.current = o.queue.since ?? Date.now();
+      } else {
+        setSearching(null);
+      }
+    } catch {
+      // keep the last known state
+    }
+  }, [router]);
+
+  const initial = useAsync<OnlineState>((signal) => api<OnlineState>("/api/online", { signal }), [user?.id]);
+  useEffect(() => {
+    if (initial.data) {
+      setRoom(initial.data.room);
+      if (initial.data.queue.status === "searching" && initial.data.queue.kind) {
+        setSearching(initial.data.queue.kind);
+        searchStart.current = initial.data.queue.since ?? Date.now();
+      }
+    }
+  }, [initial.data]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const onEvent = useCallback(
+    (e: RealtimeEvent) => {
+      const data = e.data as { matchId?: string } | null;
+      if (e.type === "queue:matched" && data?.matchId) {
+        router.push(`/match/${data.matchId}`);
+        return;
+      }
+      if (e.type === "room:update" && data?.matchId) {
+        router.push(`/match/${data.matchId}`);
+        return;
+      }
+      void load();
+    },
+    [load, router],
+  );
+  useRealtime([`user:${user?.id ?? ""}`, room ? `room:${room.code}` : ""].filter(Boolean), onEvent);
+
+  // Keep the queue alive while searching.
+  useEffect(() => {
+    if (!searching) return;
+    const tick = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - searchStart.current) / 1000));
+      void api<{ status: string; matchId: string | null }>("/api/online", { body: { action: "queue", kind: searching } })
+        .then((res) => {
+          if (res.status === "matched" && res.matchId) router.push(`/match/${res.matchId}`);
+        })
+        .catch(() => undefined);
+    }, 5000);
+    return () => clearInterval(tick);
+  }, [searching, router]);
+
+  // Join a room from an invitation link.
+  useEffect(() => {
+    const code = params.get("room");
+    if (!code || !user || joinedRef.current === code) return;
+    joinedRef.current = code;
+    void api<{ room: RoomView }>("/api/online", { body: { action: "join", code } })
+      .then((res) => {
+        setRoom(res.room);
+        toast(`Joined room ${res.room.code}`, "ok");
+      })
+      .catch((err: unknown) => toast(err instanceof Error ? err.message : "Could not join the room", "error"));
+  }, [params, user, toast]);
+
+  const act = async (key: string, body: Record<string, unknown>, okMessage?: string) => {
+    setBusy(key);
+    try {
+      const res = await api<Record<string, unknown>>("/api/online", { body });
+      if (res.room) setRoom(res.room as RoomView);
+      else if (body.action === "leave") setRoom(null);
+      if (okMessage) toast(okMessage, "ok");
+      if (typeof res.matchId === "string") router.push(`/match/${res.matchId}`);
+      return res;
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Request failed", "error");
+      return null;
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const social = async (body: Record<string, unknown>, okMessage: string) => {
+    setBusy(JSON.stringify(body));
+    try {
+      const res = await api<{ roomCode?: string | null }>("/api/social", { body });
+      toast(okMessage, "ok");
+      if (res.roomCode) {
+        const joined = await api<{ room: RoomView }>("/api/online", { body: { action: "join", code: res.roomCode } });
+        setRoom(joined.room);
+      }
+      await load();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Request failed", "error");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const copyLink = () => {
+    if (!room) return;
+    const link = `${window.location.origin}/online?room=${room.code}`;
+    void navigator.clipboard?.writeText(link).then(
+      () => toast("Invite link copied", "ok"),
+      () => toast(link, "info"),
+    );
+  };
+
+  if (initial.loading && !initial.data && !room) return <Spinner label="Connecting…" />;
+
+  const me = room?.members.find((m) => m.userId === user?.id);
+  const isHost = !!me?.host;
+  const canStart = !!room && room.members.length === 2 && room.members.every((m) => m.ready);
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 pb-24 pt-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-bold tracking-wide text-ink">Online Multiplayer</h1>
+          <p className="mt-1 text-sm text-muted">Every match is simulated on the server – same physics, no cheating.</p>
+        </div>
+        {user ? (
+          <Badge tone="gold">
+            <span style={{ color: tierColor(user.tier) }}>{user.tier}</span> · {user.rating} SR
+            {user.placementLeft > 0 ? ` · ${user.placementLeft} placement left` : ""}
+          </Badge>
+        ) : null}
+      </div>
+
+      {user?.isGuest ? (
+        <Card className="mt-4 border-gold/30 p-3 text-xs text-muted">
+          You are playing as a guest. Casual matches are open to everyone – create an account to unlock ranked play and
+          keep your progress.
+        </Card>
+      ) : null}
+
+      <div className="mt-5 grid gap-4 lg:grid-cols-2">
+        <Card className="p-4">
+          <div className="flex items-center gap-2">
+            <Wifi className="h-4 w-4 text-gold" />
+            <h2 className="font-display text-base font-bold text-ink">Matchmaking</h2>
+          </div>
+          <p className="mt-1 text-xs text-muted">Casual is a relaxed 3v3 on a random desk. Ranked is 3v3 on Classic Oak and moves your skill rating.</p>
+          {searching ? (
+            <div className="mt-4 rounded-xl border border-gold/40 bg-gold/5 p-4 text-center">
+              <Loader2 className="mx-auto h-6 w-6 animate-spin text-gold" />
+              <p className="mt-2 text-sm font-semibold text-ink">Searching for a {searching} opponent…</p>
+              <p className="text-xs text-muted">{elapsed}s elapsed</p>
+              <Button className="mt-3" variant="ghost" size="sm" onClick={() => void act("cancel", { action: "cancel" }).then(() => setSearching(null))}>
+                Cancel
+              </Button>
+            </div>
+          ) : (
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <Button size="lg" variant="wood" loading={busy === "casual"} onClick={() => void act("casual", { action: "queue", kind: "casual" })}>
+                <Swords className="h-4 w-4" /> Casual
+              </Button>
+              <Button size="lg" loading={busy === "ranked"} onClick={() => void act("ranked", { action: "queue", kind: "ranked" })}>
+                <Crown className="h-4 w-4" /> Ranked
+              </Button>
+            </div>
+          )}
+        </Card>
+
+        <Card className="p-4">
+          <div className="flex items-center gap-2">
+            <Users className="h-4 w-4 text-gold" />
+            <h2 className="font-display text-base font-bold text-ink">Private room</h2>
+          </div>
+          {!room ? (
+            <>
+              <p className="mt-1 text-xs text-muted">Create a room and share the code or link, or join a friend&apos;s room.</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button loading={busy === "create"} onClick={() => void act("create", { action: "create" })}>
+                  Create room
+                </Button>
+                <div className="flex flex-1 gap-2">
+                  <input
+                    value={codeInput}
+                    onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+                    placeholder="ROOM CODE"
+                    maxLength={6}
+                    className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 font-mono text-sm uppercase tracking-widest text-ink outline-none focus:border-gold/60"
+                    aria-label="Room code"
+                  />
+                  <Button variant="ghost" loading={busy === "join"} disabled={codeInput.length < 6} onClick={() => void act("join", { action: "join", code: codeInput })}>
+                    Join
+                  </Button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="mt-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-lg border border-gold/40 bg-gold/10 px-3 py-1 font-mono text-lg font-bold tracking-[0.3em] text-goldsoft">{room.code}</span>
+                <Button size="sm" variant="ghost" onClick={copyLink}>
+                  <Copy className="h-3.5 w-3.5" /> Copy invite link
+                </Button>
+                <div className="flex-1" />
+                <Button size="sm" variant="danger" onClick={() => void act("leave", { action: "leave" })}>
+                  <LogOut className="h-3.5 w-3.5" /> Leave
+                </Button>
+              </div>
+              <ul className="mt-3 space-y-2">
+                {room.members.map((m) => (
+                  <li key={m.userId} className="flex items-center gap-3 rounded-xl border border-line bg-panel2/50 px-3 py-2">
+                    <Avatar value={m.avatar} name={m.username} size={34} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-ink">
+                        {m.username} {m.host ? <Crown className="inline h-3.5 w-3.5 text-gold" /> : null}
+                      </p>
+                      <p className="text-[11px] text-muted">
+                        Lv {m.level} · {m.rating} SR {m.online ? "· online" : "· offline"}
+                      </p>
+                    </div>
+                    <Badge tone={m.ready ? "ok" : "neutral"}>{m.ready ? "Ready" : "Not ready"}</Badge>
+                  </li>
+                ))}
+                {room.members.length < 2 ? (
+                  <li className="rounded-xl border border-dashed border-line px-3 py-4 text-center text-xs text-muted">
+                    Waiting for a second player – share the code or invite a friend below.
+                  </li>
+                ) : null}
+              </ul>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {!isHost ? (
+                  <Button variant={me?.ready ? "ghost" : "primary"} loading={busy === "ready"} onClick={() => void act("ready", { action: "ready", ready: !me?.ready })}>
+                    <Check className="h-4 w-4" /> {me?.ready ? "Not ready" : "Ready"}
+                  </Button>
+                ) : null}
+                {isHost ? (
+                  <Button disabled={!canStart} loading={busy === "start"} onClick={() => void act("start", { action: "start" })}>
+                    <Swords className="h-4 w-4" /> Start match
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          )}
+        </Card>
+      </div>
+
+      {invites.length ? (
+        <Card className="mt-4 p-4">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Match invitations</h2>
+          <ul className="mt-2 space-y-2">
+            {invites.map((inv) => (
+              <li key={inv.id} className="flex items-center gap-3 rounded-xl border border-line bg-panel2/50 px-3 py-2">
+                <Avatar value={inv.fromAvatar} name={inv.fromUsername} size={34} />
+                <p className="min-w-0 flex-1 truncate text-sm text-ink">
+                  <span className="font-semibold">{inv.fromUsername}</span> invited you to room {inv.roomCode}
+                </p>
+                <Button size="sm" onClick={() => void social({ action: "inviteRespond", inviteId: inv.id, accept: true }, "Joined the room")}>
+                  Accept
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => void social({ action: "inviteRespond", inviteId: inv.id, accept: false }, "Invite declined")}>
+                  <X className="h-3.5 w-3.5" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+
+      <Card className="mt-4 p-4">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Friends</h2>
+        {friends.length === 0 ? (
+          <div className="mt-2">
+            <Empty title="No friends yet" hint="Search for players in the Friends tab to add them." />
+          </div>
+        ) : (
+          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+            {friends.map((f) => (
+              <li key={f.id} className="flex items-center gap-3 rounded-xl border border-line bg-panel2/50 px-3 py-2">
+                <div className="relative">
+                  <Avatar value={f.avatar} name={f.username} size={34} />
+                  <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border border-panel ${f.online ? "bg-ok" : "bg-zinc-600"}`} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-ink">{f.username}</p>
+                  <p className="text-[11px] text-muted">{f.status === "in_match" ? "In a match" : f.online ? "Online" : "Offline"}</p>
+                </div>
+                <Button size="sm" variant="ghost" disabled={!room} onClick={() => void social({ action: "invite", userId: f.id }, `Invited ${f.username}`)}>
+                  <UserPlus className="h-3.5 w-3.5" /> Invite
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+

@@ -1,0 +1,17 @@
+{
+  "/[[...view]]/page": "/[[...view]]",
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/auth/route": "/api/auth",
+  "/api/compete/route": "/api/compete",
+  "/api/health/route": "/api/health",
+  "/api/matches/[id]/route": "/api/matches/[id]",
+  "/api/matches/route": "/api/matches",
+  "/api/online/route": "/api/online",
+  "/api/pens/route": "/api/pens",
+  "/api/profile/route": "/api/profile",
+  "/api/progression/route": "/api/progression",
+  "/api/realtime/poll/route": "/api/realtime/poll",
+  "/api/realtime/stream/route": "/api/realtime/stream",
+  "/api/social/route": "/api/social"
+}
