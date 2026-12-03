@@ -138,12 +138,12 @@ async function buildOnlineMatch(a: UserRow, b: UserRow, ranked: boolean): Promis
       name: u.username,
       avatar: u.avatar,
       aiDifficulty: null,
-      penIds: await resolvePens(u, u.loadout, 3),
+      penIds: await resolvePens(u, u.loadout, 1),
     });
   }
   const config: MatchConfig = {
     mode: ranked ? "ranked" : "online",
-    teamSize: 3,
+    teamSize: 1,
     deskId: ranked ? "oak" : DESK_LIST[Math.floor(Math.random() * DESK_LIST.length)].id,
     seats,
     seed: Math.floor(Math.random() * 2 ** 31),
