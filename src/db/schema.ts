@@ -252,6 +252,57 @@ export const dailyClaims = pgTable(
   (t) => [uniqueIndex("daily_claims_unique_idx").on(t.userId, t.date, t.challengeId)],
 );
 
+export const campaigns = pgTable("campaigns", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  currentRivalIndex: integer("current_rival_index").notNull().default(0),
+  beatenRivals: jsonb("beaten_rivals").$type<string[]>().notNull().default([]),
+  status: text("status").notNull().default("active"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (t) => [uniqueIndex("campaigns_user_idx").on(t.userId)]);
+
+export const tournaments = pgTable("tournaments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull(),
+  hostId: uuid("host_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  size: integer("size").notNull(), // 4, 8, or 16
+  status: text("status").notNull().default("registration"), // registration, active, completed
+  currentRound: integer("current_round").notNull().default(0),
+  bracket: jsonb("bracket").$type<{
+    rounds: Array<{
+      round: number;
+      matches: Array<{
+        matchId: string | null;
+        seatA: string | null;
+        seatB: string | null;
+        winner: string | null;
+        status: "pending" | "active" | "finished";
+      }>;
+    }>;
+  }>().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (t) => [index("tournaments_host_idx").on(t.hostId), index("tournaments_status_idx").on(t.status)]);
+
+export const tournamentParticipants = pgTable("tournament_participants", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tournamentId: uuid("tournament_id")
+    .notNull()
+    .references(() => tournaments.id, { onDelete: "cascade" }),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  seed: integer("seed").notNull(),
+  eliminated: boolean("eliminated").notNull().default(false),
+  placement: integer("placement"),
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+}, (t) => [uniqueIndex("tournament_participants_unique_idx").on(t.tournamentId, t.userId)]);
+
 export const championships = pgTable(
   "championships",
   {

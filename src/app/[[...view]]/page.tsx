@@ -12,6 +12,8 @@ import { CompeteView } from "@/components/views/CompeteView";
 import { SocialView } from "@/components/views/SocialView";
 import { AuthView, ProfileView, SettingsView } from "@/components/views/AccountView";
 import { MatchView } from "@/components/views/MatchView";
+import { CampaignView } from "@/components/views/CampaignView";
+import { TournamentView } from "@/components/views/TournamentView";
 
 const fallback = (
   <div className="grid min-h-[60vh] place-items-center">
@@ -80,6 +82,12 @@ function Router() {
       break;
     case "match":
       content = id ? <MatchView key={id} id={id} /> : <MainMenu />;
+      break;
+    case "campaign":
+      content = <CampaignView />;
+      break;
+    case "tournament":
+      content = <TournamentView />;
       break;
     default:
       content = (

@@ -376,3 +376,33 @@ export function softResetRating(rating: number): number {
 }
 
 export const SEASON_DAYS = 60;
+
+/* ------------------------------------------------------------- solo campaign */
+
+/** Named rivals for the solo campaign. Beat one to take their pen and unlock the next. */
+export interface CampaignRival {
+  id: string;
+  name: string;
+  avatar: string;
+  difficulty: AiDifficulty;
+  deskId: string;
+  penId: string;
+  penName: string;
+  reward: { coins: number; xp: number };
+}
+
+export const CAMPAIGN_RIVALS: CampaignRival[] = [
+  { id: "bunty", name: "Bunty", avatar: "preset:dummy", difficulty: "easy", deskId: "oak", penId: "classic_red", penName: "Classic Red", reward: { coins: 50, xp: 40 } },
+  { id: "chintu", name: "Chintu", avatar: "preset:cpu", difficulty: "easy", deskId: "oak", penId: "classic_blue", penName: "Classic Blue", reward: { coins: 60, xp: 45 } },
+  { id: "pinky", name: "Pinky", avatar: "preset:rose", difficulty: "easy", deskId: "oak", penId: "black_pro", penName: "Black Pro", reward: { coins: 70, xp: 50 } },
+  { id: "monu", name: "Monu", avatar: "preset:gold", difficulty: "medium", deskId: "walnut", penId: "transparent_gel", penName: "Transparent Gel", reward: { coins: 90, xp: 70 } },
+  { id: "sonu", name: "Sonu", avatar: "preset:jade", difficulty: "medium", deskId: "walnut", penId: "premium_silver", penName: "Premium Silver", reward: { coins: 100, xp: 80 } },
+  { id: "golu", name: "Golu", avatar: "preset:violet", difficulty: "medium", deskId: "maple", penId: "heavy_metal", penName: "Heavy Metal", reward: { coins: 110, xp: 90 } },
+  { id: "tiny", name: "Tiny", avatar: "preset:slate", difficulty: "hard", deskId: "maple", penId: "carbon_fiber", penName: "Carbon Fiber", reward: { coins: 130, xp: 100 } },
+  { id: "babloo", name: "Babloo", avatar: "preset:ink", difficulty: "hard", deskId: "oak", penId: "vintage_fountain", penName: "Vintage Fountain", reward: { coins: 150, xp: 120 } },
+  { id: "mintu", name: "Mintu", avatar: "preset:nib", difficulty: "hard", deskId: "walnut", penId: "midnight_sapphire", penName: "Midnight Sapphire", reward: { coins: 170, xp: 130 } },
+  { id: "raju", name: "Raju", avatar: "preset:principal", difficulty: "hard", deskId: "maple", penId: "titanium_bolt", penName: "Titanium Bolt", reward: { coins: 200, xp: 150 } },
+  { id: "trimax_king", name: "Trimax King", avatar: "preset:dummy", difficulty: "hard", deskId: "oak", penId: "gold_limited", penName: "Gold Limited", reward: { coins: 500, xp: 400 } },
+];
+
+export const CAMPAIGN_MAP: Record<string, CampaignRival> = Object.fromEntries(CAMPAIGN_RIVALS.map((r) => [r.id, r]));
