@@ -54,6 +54,12 @@ async function buildView(room: typeof rooms.$inferSelect, meId: string): Promise
     members,
     matchId: room.matchId,
     myRoom: rows.some((r) => r.user.id === meId) ? room.code : null,
+    settings: (room.settings as NonNullable<RoomView["settings"]>) ?? {
+      teamSize: 1,
+      maxPlayers: 2,
+      deskId: "oak",
+      rounds: 1,
+    },
   };
 }
 
@@ -67,7 +73,7 @@ export async function getRoomView(me: UserRow, code?: string): Promise<RoomView 
   return cur ? buildView(cur.room, me.id) : null;
 }
 
-export async function createRoom(me: UserRow): Promise<RoomView> {
+export async function createRoom(me: UserRow, settings?: { teamSize?: number; maxPlayers?: number; deskId?: string; rounds?: number }): Promise<RoomView> {
   if (me.isGuest) throw new HttpError(403, "Create an account to host a room");
   const existing = await membership(me.id);
   if (existing) return buildView(existing.room, me.id);
@@ -78,8 +84,41 @@ export async function createRoom(me: UserRow): Promise<RoomView> {
     if (!clash) break;
     code = makeCode();
   }
-  const [room] = await db.insert(rooms).values({ code, hostId: me.id, status: "open" }).returning();
+  const [room] = await db
+    .insert(rooms)
+    .values({
+      code,
+      hostId: me.id,
+      status: "open",
+      settings: {
+        teamSize: settings?.teamSize ?? 1,
+        maxPlayers: settings?.maxPlayers ?? 2,
+        deskId: settings?.deskId ?? "oak",
+        rounds: settings?.rounds ?? 1,
+      },
+    })
+    .returning();
   await db.insert(roomMembers).values({ roomId: room.id, userId: me.id, ready: true });
+  return buildView(room, me.id);
+}
+
+export async function updateRoomSettings(me: UserRow, settings: { teamSize?: number; maxPlayers?: number; deskId?: string; rounds?: number }): Promise<RoomView> {
+  const cur = await membership(me.id);
+  if (!cur) throw new HttpError(404, "You are not in a room");
+  if (cur.room.hostId !== me.id) throw new HttpError(403, "Only the host can change room settings");
+  const [room] = await db
+    .update(rooms)
+    .set({
+      settings: {
+        teamSize: settings.teamSize ?? (cur.room.settings as { teamSize?: number })?.teamSize ?? 1,
+        maxPlayers: settings.maxPlayers ?? (cur.room.settings as { maxPlayers?: number })?.maxPlayers ?? 2,
+        deskId: settings.deskId ?? (cur.room.settings as { deskId?: string })?.deskId ?? "oak",
+        rounds: settings.rounds ?? (cur.room.settings as { rounds?: number })?.rounds ?? 1,
+      },
+      updatedAt: new Date(),
+    })
+    .where(eq(rooms.id, cur.room.id))
+    .returning();
   return buildView(room, me.id);
 }
 
@@ -93,7 +132,8 @@ export async function joinRoom(me: UserRow, code: string): Promise<RoomView> {
   }
   const members = await db.select().from(roomMembers).where(eq(roomMembers.roomId, room.id));
   if (members.some((m) => m.userId === me.id)) return buildView(room, me.id);
-  if (members.length >= 4) throw new HttpError(409, "That room is full");
+  const maxPlayers = (room.settings as { maxPlayers?: number } | null)?.maxPlayers ?? 4;
+  if (members.length >= maxPlayers) throw new HttpError(409, "That room is full");
   const current = await membership(me.id);
   if (current) await leaveRoom(me);
   await db.insert(roomMembers).values({ roomId: room.id, userId: me.id, ready: false }).onConflictDoNothing();
@@ -127,7 +167,7 @@ export async function setReady(me: UserRow, ready: boolean): Promise<RoomView> {
   return buildView(cur.room, me.id);
 }
 
-async function buildOnlineMatch(users: UserRow[], ranked: boolean): Promise<ServerMatch> {
+async function buildOnlineMatch(users: UserRow[], settings: { teamSize: number; deskId: string; rounds: number }, ranked: boolean): Promise<ServerMatch> {
   const order = [...users].sort(() => Math.random() - 0.5);
   const seats: SeatConfig[] = [];
   for (let i = 0; i < order.length; i++) {
@@ -139,17 +179,18 @@ async function buildOnlineMatch(users: UserRow[], ranked: boolean): Promise<Serv
       name: u.username,
       avatar: u.avatar,
       aiDifficulty: null,
-      penIds: await resolvePens(u, u.loadout, 1),
+      penIds: await resolvePens(u, u.loadout, settings.teamSize),
     });
   }
   const config: MatchConfig = {
     mode: ranked ? "ranked" : "online",
-    teamSize: 1,
-    deskId: ranked ? "oak" : DESK_LIST[Math.floor(Math.random() * DESK_LIST.length)].id,
+    teamSize: settings.teamSize,
+    deskId: settings.deskId,
     seats,
     seed: Math.floor(Math.random() * 2 ** 31),
     firstSeat: Math.floor(Math.random() * seats.length),
     turnTimeMs: ranked ? 25000 : 30000,
+    ...(settings.rounds > 1 ? { rounds: settings.rounds } : {}),
   };
   return createConfiguredMatch(config, null);
 }
@@ -168,7 +209,8 @@ export async function startRoomMatch(me: UserRow): Promise<{ matchId: string }> 
   if (rows.some((r) => !r.member.ready && r.user.id !== cur.room.hostId)) {
     throw new HttpError(409, "All players must be ready");
   }
-  const m = await buildOnlineMatch(rows.map((r) => r.user), false);
+  const settings = cur.room.settings as { teamSize: number; maxPlayers: number; deskId: string; rounds: number };
+  const m = await buildOnlineMatch(rows.map((r) => r.user), { teamSize: settings.teamSize, deskId: settings.deskId, rounds: settings.rounds }, false);
   await db.update(rooms).set({ status: "in_match", matchId: m.id, updatedAt: new Date() }).where(eq(rooms.id, cur.room.id));
   publish(`room:${cur.room.code}`, "room:update", { code: cur.room.code, matchId: m.id });
   return { matchId: m.id };
@@ -226,7 +268,7 @@ export async function enqueue(
     queue().delete(me.id);
     await db.delete(queueEntries).where(inArray(queueEntries.userId, [me.id, partner.userId]));
     if (other && (kind !== "ranked" || !other.isGuest)) {
-      const m = await buildOnlineMatch([me, other], kind === "ranked");
+      const m = await buildOnlineMatch([me, other], { teamSize: 1, deskId: "oak", rounds: 1 }, kind === "ranked");
       recent().set(me.id, { matchId: m.id, ts: now });
       recent().set(other.id, { matchId: m.id, ts: now });
       publish(`user:${me.id}`, "queue:matched", { matchId: m.id });

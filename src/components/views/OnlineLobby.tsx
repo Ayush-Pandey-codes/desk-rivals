@@ -157,7 +157,7 @@ export function OnlineLobby() {
 
   const me = room?.members.find((m) => m.userId === user?.id);
   const isHost = !!me?.host;
-  const canStart = !!room && room.members.length === 2 && room.members.every((m) => m.ready);
+  const canStart = !!room && room.members.length >= 2 && room.members.length <= (room.settings?.maxPlayers ?? 4) && room.members.every((m) => m.ready);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-6">
@@ -248,6 +248,77 @@ export function OnlineLobby() {
                   <LogOut className="h-3.5 w-3.5" /> Leave
                 </Button>
               </div>
+              {isHost ? (
+                <div className="mt-4 rounded-xl border border-line bg-panel2/50 p-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Room settings</h3>
+                  <div className="mt-2 grid gap-3 sm:grid-cols-4">
+                    <div className="flex flex-col gap-1">
+                      <label className="text-[10px] text-muted uppercase">Pens per player</label>
+                      <div className="flex gap-1">
+                        {[1, 3, 5].map((n) => (
+                          <button
+                            key={n}
+                            onClick={() => void act("settings", { action: "settings", teamSize: String(n) })}
+                            className={`rounded-lg px-2 py-1 text-xs font-medium transition ${
+                              room.settings?.teamSize === n ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
+                            }`}
+                          >
+                            {n}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-[10px] text-muted uppercase">Max players</label>
+                      <div className="flex gap-1">
+                        {[2, 3, 4].map((n) => (
+                          <button
+                            key={n}
+                            onClick={() => void act("settings", { action: "settings", maxPlayers: String(n) })}
+                            className={`rounded-lg px-2 py-1 text-xs font-medium transition ${
+                              room.settings?.maxPlayers === n ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
+                            }`}
+                          >
+                            {n}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-[10px] text-muted uppercase">Desk</label>
+                      <div className="flex gap-1">
+                        {["oak", "walnut", "maple"].map((d) => (
+                          <button
+                            key={d}
+                            onClick={() => void act("settings", { action: "settings", deskId: d })}
+                            className={`rounded-lg px-2 py-1 text-xs font-medium transition ${
+                              room.settings?.deskId === d ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
+                            }`}
+                          >
+                            {d.charAt(0).toUpperCase() + d.slice(1)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-[10px] text-muted uppercase">Rounds</label>
+                      <div className="flex gap-1">
+                        {[1, 3, 5].map((n) => (
+                          <button
+                            key={n}
+                            onClick={() => void act("settings", { action: "settings", rounds: String(n) })}
+                            className={`rounded-lg px-2 py-1 text-xs font-medium transition ${
+                              room.settings?.rounds === n ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
+                            }`}
+                          >
+                            {n === 1 ? "Single" : `Best of ${n}`}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
               <ul className="mt-3 space-y-2">
                 {room.members.map((m) => (
                   <li key={m.userId} className="flex items-center gap-3 rounded-xl border border-line bg-panel2/50 px-3 py-2">

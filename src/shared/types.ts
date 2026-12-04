@@ -384,6 +384,12 @@ export interface RoomView {
   members: RoomMemberView[];
   matchId: string | null;
   myRoom: string | null;
+  settings: {
+    teamSize: number;
+    maxPlayers: number;
+    deskId: string;
+    rounds: number;
+  };
 }
 
 export interface PenOwnershipView extends PenSpec {

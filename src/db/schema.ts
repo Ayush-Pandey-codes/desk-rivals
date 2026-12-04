@@ -134,6 +134,15 @@ export const rooms = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     status: text("status").notNull().default("open"),
     matchId: uuid("match_id"),
+    settings: jsonb("settings")
+      .$type<{
+        teamSize: number;
+        maxPlayers: number;
+        deskId: string;
+        rounds: number;
+      }>()
+      .notNull()
+      .default({ teamSize: 1, maxPlayers: 2, deskId: "oak", rounds: 1 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
