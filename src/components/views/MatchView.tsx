@@ -245,7 +245,7 @@ export function MatchView({ id }: { id: string }) {
     let fired = false;
     const update = () => {
       const left = Math.max(0, Math.ceil((deadline + offset - Date.now()) / 1000));
-      setTimeLeft(left);
+      if (left !== timeLeft) setTimeLeft(left);
       if (left === 0 && !fired && hud.phase === "aim" && view.mySeats.includes(state.turn)) {
         fired = true;
         void passTurn();
@@ -258,7 +258,10 @@ export function MatchView({ id }: { id: string }) {
   }, [deadline, offset, view?.status, state?.turnNumber, hud.phase]);
 
   useEffect(() => {
-    const t = setInterval(() => setElapsed(Math.floor((Date.now() - startedAt.current) / 1000)), 1000);
+    const t = setInterval(() => {
+      const e = Math.floor((Date.now() - startedAt.current) / 1000);
+      if (e !== elapsed) setElapsed(e);
+    }, 1000);
     return () => clearInterval(t);
   }, []);
 

@@ -22,7 +22,7 @@ const bodySchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("ready"), ready: z.boolean() }),
   z.object({ action: z.literal("start") }),
   z.object({ action: z.literal("settings"), teamSize: z.enum(["1", "3", "5"]).optional(), maxPlayers: z.enum(["2", "3", "4"]).optional(), deskId: z.string().optional(), rounds: z.enum(["1", "3", "5"]).optional(), stakes: z.enum(["true", "false"]).optional() }),
-  z.object({ action: z.literal("queue"), kind: z.enum(["casual", "ranked"]) }),
+  z.object({ action: z.literal("queue"), kind: z.enum(["casual", "ranked"]), teamSize: z.enum(["1", "3", "5"]).optional(), deskId: z.string().optional(), rounds: z.enum(["1", "3", "5"]).optional(), stakes: z.enum(["true", "false"]).optional() }),
   z.object({ action: z.literal("cancel") }),
 ]);
 
@@ -69,7 +69,12 @@ export async function POST(req: Request) {
         }) });
       case "queue":
         rateLimit(`queue:${user.id}`, 40, 60_000);
-        return json(await enqueue(user, body.kind));
+        return json(await enqueue(user, body.kind, {
+          teamSize: body.teamSize ? Number(body.teamSize) : undefined,
+          deskId: body.deskId,
+          rounds: body.rounds ? Number(body.rounds) : undefined,
+          stakes: body.stakes === "true",
+        }));
       case "cancel":
         await dequeue(user);
         return json({ ok: true });

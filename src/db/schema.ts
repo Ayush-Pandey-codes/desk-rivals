@@ -173,6 +173,12 @@ export const queueEntries = pgTable("queue_entries", {
   kind: text("kind").notNull(),
   rating: integer("rating").notNull().default(1200),
   joinedAt: timestamp("joined_at").defaultNow().notNull(),
+  settings: jsonb("settings").$type<{
+    teamSize?: number;
+    deskId?: string;
+    rounds?: number;
+    stakes?: boolean;
+  }>().default({ teamSize: 1, deskId: "oak", rounds: 1, stakes: false }),
 });
 
 export const friendships = pgTable(

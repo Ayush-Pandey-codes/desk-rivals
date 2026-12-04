@@ -229,6 +229,7 @@ interface QueueItem {
   kind: QueueKind;
   rating: number;
   joinedAt: number;
+  settings: { teamSize?: number; deskId?: string; rounds?: number; stakes?: boolean };
 }
 
 const g = globalThis as typeof globalThis & {
@@ -254,11 +255,18 @@ function pruneQueue(): void {
 export async function enqueue(
   me: UserRow,
   kind: QueueKind,
+  settings?: { teamSize?: number; deskId?: string; rounds?: number; stakes?: boolean },
 ): Promise<{ status: "searching" | "matched"; matchId: string | null; since: number }> {
   if (kind === "ranked" && me.isGuest) throw new HttpError(403, "Create an account to play ranked");
   if (findActiveOnlineMatch(me.id)) throw new HttpError(409, "Finish your current online match first");
   pruneQueue();
   const now = Date.now();
+  const normalized = {
+    teamSize: Math.max(1, Math.min(5, settings?.teamSize ?? 1)),
+    deskId: settings?.deskId ?? "oak",
+    rounds: Math.max(1, Math.min(5, settings?.rounds ?? 1)),
+    stakes: kind === "ranked" ? false : !!settings?.stakes,
+  };
   let partner: QueueItem | null = null;
   for (const item of queue().values()) {
     if (item.userId === me.id || item.kind !== kind) continue;
@@ -272,7 +280,14 @@ export async function enqueue(
     queue().delete(me.id);
     await db.delete(queueEntries).where(inArray(queueEntries.userId, [me.id, partner.userId]));
     if (other && (kind !== "ranked" || !other.isGuest)) {
-      const m = await buildOnlineMatch([me, other], { teamSize: 1, deskId: "oak", rounds: 1, stakes: false }, kind === "ranked");
+      // Use the partner's (longer-waiting) settings as the match baseline.
+      const matchSettings = {
+        teamSize: partner.settings.teamSize ?? normalized.teamSize,
+        deskId: partner.settings.deskId ?? normalized.deskId,
+        rounds: partner.settings.rounds ?? normalized.rounds,
+        stakes: partner.settings.stakes ?? normalized.stakes,
+      };
+      const m = await buildOnlineMatch([me, other], matchSettings, kind === "ranked");
       recent().set(me.id, { matchId: m.id, ts: now });
       recent().set(other.id, { matchId: m.id, ts: now });
       publish(`user:${me.id}`, "queue:matched", { matchId: m.id });
@@ -282,11 +297,11 @@ export async function enqueue(
   }
   const existing = queue().get(me.id);
   const since = existing && existing.kind === kind ? existing.joinedAt : now;
-  queue().set(me.id, { userId: me.id, kind, rating: me.rating, joinedAt: since });
+  queue().set(me.id, { userId: me.id, kind, rating: me.rating, joinedAt: since, settings: normalized });
   await db
     .insert(queueEntries)
-    .values({ userId: me.id, kind, rating: me.rating, joinedAt: new Date(since) })
-    .onConflictDoUpdate({ target: queueEntries.userId, set: { kind, rating: me.rating, joinedAt: new Date(since) } });
+    .values({ userId: me.id, kind, rating: me.rating, joinedAt: new Date(since), settings: normalized })
+    .onConflictDoUpdate({ target: queueEntries.userId, set: { kind, rating: me.rating, joinedAt: new Date(since), settings: normalized } });
   return { status: "searching", matchId: null, since };
 }
 
@@ -296,11 +311,11 @@ export async function dequeue(me: UserRow): Promise<void> {
   await db.delete(queueEntries).where(eq(queueEntries.userId, me.id));
 }
 
-export function queueStatus(me: UserRow): { status: "idle" | "searching" | "matched"; matchId: string | null; since: number | null; kind: QueueKind | null } {
+export function queueStatus(me: UserRow): { status: "idle" | "searching" | "matched"; matchId: string | null; since: number | null; kind: QueueKind | null; settings: { teamSize?: number; deskId?: string; rounds?: number; stakes?: boolean } | null } {
   pruneQueue();
   const r = recent().get(me.id);
-  if (r) return { status: "matched", matchId: r.matchId, since: r.ts, kind: null };
+  if (r) return { status: "matched", matchId: r.matchId, since: r.ts, kind: null, settings: null };
   const item = queue().get(me.id);
-  if (item) return { status: "searching", matchId: null, since: item.joinedAt, kind: item.kind };
-  return { status: "idle", matchId: null, since: null, kind: null };
+  if (item) return { status: "searching", matchId: null, since: item.joinedAt, kind: item.kind, settings: item.settings };
+  return { status: "idle", matchId: null, since: null, kind: null, settings: null };
 }

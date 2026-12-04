@@ -141,6 +141,7 @@ export class MatchScene extends Phaser.Scene {
   private baseZoom = 1;
   private camY = 0;
   private slideLevel = 0;
+  private hudScheduled = false;
 
   constructor(setup: SceneInit) {
     super({ key: "MatchScene" });
@@ -329,6 +330,17 @@ export class MatchScene extends Phaser.Scene {
     });
   }
 
+  /** Throttle HUD updates to one per animation frame so rapid pointer moves don't
+   *  force React to reconcile the whole match view at input rate. */
+  private emitHudThrottled(): void {
+    if (this.hudScheduled) return;
+    this.hudScheduled = true;
+    requestAnimationFrame(() => {
+      this.hudScheduled = false;
+      this.emitHud();
+    });
+  }
+
   /* ------------------------------------------------------------ input */
 
   private pick(pointer: Phaser.Input.Pointer): PenView | null {
@@ -396,7 +408,7 @@ export class MatchScene extends Phaser.Scene {
     const dy = wp.y - aim.gy;
     const len = Math.hypot(dx, dy);
     const power = Math.min(1, len / MAX_DRAG);
-    if (Math.abs(power - aim.power) > 0.01) this.emitHud();
+    if (Math.abs(power - aim.power) > 0.01) this.emitHudThrottled();
     aim.px = wp.x;
     aim.py = wp.y;
     aim.power = power;

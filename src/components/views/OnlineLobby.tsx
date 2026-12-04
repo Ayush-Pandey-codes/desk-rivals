@@ -28,6 +28,28 @@ export function OnlineLobby() {
   const [busy, setBusy] = useState<string | null>(null);
   const joinedRef = useRef<string | null>(null);
   const searchStart = useRef<number>(0);
+  const [queueSettings, setQueueSettings] = useState<Record<string, { teamSize: number; deskId: string; rounds: number; stakes: boolean }>>({
+    casual: { teamSize: 1, deskId: "oak", rounds: 1, stakes: false },
+    ranked: { teamSize: 1, deskId: "oak", rounds: 1, stakes: false },
+  });
+
+  const adjustQueueSetting = (kind: QueueKind, field: "teamSize" | "rounds", delta: number) => {
+    setQueueSettings((s) => {
+      const cur = s[kind];
+      let next = cur[field] + delta;
+      if (field === "teamSize") next = Math.max(1, Math.min(5, next));
+      if (field === "rounds") next = Math.max(1, Math.min(5, next));
+      return { ...s, [kind]: { ...cur, [field]: next } };
+    });
+  };
+
+  const toggleQueueStakes = (kind: QueueKind) => {
+    setQueueSettings((s) => ({ ...s, [kind]: { ...s[kind], stakes: !s[kind].stakes } }));
+  };
+
+  const setQueueDesk = (kind: QueueKind, deskId: string) => {
+    setQueueSettings((s) => ({ ...s, [kind]: { ...s[kind], deskId } }));
+  };
 
   const load = useCallback(async () => {
     try {
@@ -196,7 +218,7 @@ export function OnlineLobby() {
             <Wifi className="h-4 w-4 text-gold" />
             <h2 className="font-display text-base font-bold text-ink">Matchmaking</h2>
           </div>
-          <p className="mt-1 text-xs text-muted">Casual is a relaxed 3v3 on a random desk. Ranked is 3v3 on Classic Oak and moves your skill rating.</p>
+          <p className="mt-1 text-xs text-muted">Casual is a relaxed match on a desk of your choice. Ranked is a competitive match on Classic Oak that moves your skill rating. Pick your settings below before searching.</p>
           {searching ? (
             <div className="mt-4 rounded-xl border border-gold/40 bg-gold/5 p-4 text-center">
               <Loader2 className="mx-auto h-6 w-6 animate-spin text-gold" />
@@ -207,14 +229,154 @@ export function OnlineLobby() {
               </Button>
             </div>
           ) : (
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              <Button size="lg" variant="wood" loading={busy === "casual"} onClick={() => void act("casual", { action: "queue", kind: "casual" })}>
+            <>
+              <Button size="lg" variant="wood" loading={busy === "casual"} onClick={() => void act("casual", { action: "queue", kind: "casual", ...queueSettings.casual })}>
                 <Swords className="h-4 w-4" /> Casual
               </Button>
-              <Button size="lg" loading={busy === "ranked"} onClick={() => void act("ranked", { action: "queue", kind: "ranked" })}>
+              <Button size="lg" loading={busy === "ranked"} onClick={() => void act("ranked", { action: "queue", kind: "ranked", ...queueSettings.ranked })}>
                 <Crown className="h-4 w-4" /> Ranked
               </Button>
-            </div>
+
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-line bg-panel2/50 p-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Casual settings</h3>
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <label className="text-[10px] text-muted uppercase w-full">Pens per player</label>
+                    <div className="flex items-center gap-1 w-full">
+                      <button
+                        onClick={() => void adjustQueueSetting("casual", "teamSize", -1)}
+                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                      >
+                        −
+                      </button>
+                      <span className="w-8 text-center text-xs font-semibold text-ink">{queueSettings.casual.teamSize}</span>
+                      <button
+                        onClick={() => void adjustQueueSetting("casual", "teamSize", 1)}
+                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <p className="mt-0.5 text-[10px] text-muted">1–5 pens per player</p>
+                  </div>
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <label className="text-[10px] text-muted uppercase w-full">Desk</label>
+                    <div className="flex gap-1 w-full">
+                      {["oak", "walnut", "maple"].map((d) => (
+                        <button
+                          key={d}
+                          onClick={() => void setQueueDesk("casual", d)}
+                          className={`flex-1 rounded-lg px-2 py-1 text-xs font-medium text-center transition ${
+                            queueSettings.casual.deskId === d ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
+                          }`}
+                        >
+                          {d.charAt(0).toUpperCase() + d.slice(1)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <label className="text-[10px] text-muted uppercase w-full">Rounds</label>
+                    <div className="flex items-center gap-1 w-full">
+                      <button
+                        onClick={() => void adjustQueueSetting("casual", "rounds", -1)}
+                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                      >
+                        −
+                      </button>
+                      <span className="w-8 text-center text-xs font-semibold text-ink">
+                        {queueSettings.casual.rounds === 1 ? "Single" : `Best of ${queueSettings.casual.rounds}`}
+                      </span>
+                      <button
+                        onClick={() => void adjustQueueSetting("casual", "rounds", 1)}
+                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <p className="mt-0.5 text-[10px] text-muted">Single, Best of 3/5</p>
+                  </div>
+                  <div className="flex flex-col gap-1 min-w-0 col-span-2">
+                    <label className="text-[10px] text-muted uppercase w-full">Stakes</label>
+                    <div className="flex gap-1 w-full">
+                      <button
+                        onClick={() => void toggleQueueStakes("casual")}
+                        className={`flex-1 rounded-lg py-1.5 text-xs font-medium text-center transition ${
+                          queueSettings.casual.stakes ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
+                        }`}
+                      >
+                        {queueSettings.casual.stakes ? "On" : "Off"}
+                      </button>
+                    </div>
+                    {queueSettings.casual.stakes ? (
+                      <p className="mt-0.5 text-[10px] text-goldsoft w-full">Winner takes a pen from each loser.</p>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-line bg-panel2/50 p-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Ranked settings</h3>
+                <p className="mt-1 mb-2 text-[10px] text-muted">Competitive: Classic Oak desk, no stakes.</p>
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <label className="text-[10px] text-muted uppercase w-full">Pens per player</label>
+                    <div className="flex items-center gap-1 w-full">
+                      <button
+                        onClick={() => void adjustQueueSetting("ranked", "teamSize", -1)}
+                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                      >
+                        −
+                      </button>
+                      <span className="w-8 text-center text-xs font-semibold text-ink">{queueSettings.ranked.teamSize}</span>
+                      <button
+                        onClick={() => void adjustQueueSetting("ranked", "teamSize", 1)}
+                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <p className="mt-0.5 text-[10px] text-muted">1–5 pens per player</p>
+                  </div>
+                  <div className="flex flex-col gap-1 min-w-0 col-span-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-muted uppercase w-full">Desk</span>
+                      <span className="flex-1 rounded-lg px-2 py-1 text-xs font-medium text-center border border-line bg-panel2 text-muted">Oak (fixed)</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <label className="text-[10px] text-muted uppercase w-full">Rounds</label>
+                    <div className="flex items-center gap-1 w-full">
+                      <button
+                        onClick={() => void adjustQueueSetting("ranked", "rounds", -1)}
+                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                      >
+                        −
+                      </button>
+                      <span className="w-8 text-center text-xs font-semibold text-ink">
+                        {queueSettings.ranked.rounds === 1 ? "Single" : `Best of ${queueSettings.ranked.rounds}`}
+                      </span>
+                      <button
+                        onClick={() => void adjustQueueSetting("ranked", "rounds", 1)}
+                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <p className="mt-0.5 text-[10px] text-muted">Single, Best of 3/5</p>
+                  </div>
+                  <div className="flex flex-col gap-1 min-w-0 col-span-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-muted uppercase w-full">Stakes</span>
+                      <span className="flex-1 rounded-lg px-2 py-1 text-xs font-medium text-center border border-line bg-panel2 text-muted">Off (fixed)</span>
+                    </div>
+                    <p className="mt-0.5 text-[10px] text-muted text-goldsoft">Stakes are disabled in ranked to keep ratings fair.</p>
+                  </div>
+                </div>
+              </div>
+              </div>
+            </>
           )}
         </Card>
 
