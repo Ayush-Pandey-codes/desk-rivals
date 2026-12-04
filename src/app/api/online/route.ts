@@ -16,13 +16,13 @@ import {
 export const dynamic = "force-dynamic";
 
 const bodySchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("create"), teamSize: z.enum(["1", "3", "5"]).optional(), maxPlayers: z.enum(["2", "3", "4"]).optional(), deskId: z.string().optional(), rounds: z.enum(["1", "3", "5"]).optional() }),
+  z.object({ action: z.literal("create"), teamSize: z.enum(["1", "2", "3", "4", "5"]).optional(), maxPlayers: z.enum(["2", "3", "4"]).optional(), deskId: z.string().optional(), rounds: z.enum(["1", "2", "3", "4", "5"]).optional() }),
   z.object({ action: z.literal("join"), code: z.string().min(4).max(10) }),
   z.object({ action: z.literal("leave") }),
   z.object({ action: z.literal("ready"), ready: z.boolean() }),
   z.object({ action: z.literal("start") }),
-  z.object({ action: z.literal("settings"), teamSize: z.enum(["1", "3", "5"]).optional(), maxPlayers: z.enum(["2", "3", "4"]).optional(), deskId: z.string().optional(), rounds: z.enum(["1", "3", "5"]).optional(), stakes: z.enum(["true", "false"]).optional() }),
-  z.object({ action: z.literal("queue"), kind: z.enum(["casual", "ranked"]), teamSize: z.enum(["1", "3", "5"]).optional(), deskId: z.string().optional(), rounds: z.enum(["1", "3", "5"]).optional(), stakes: z.enum(["true", "false"]).optional() }),
+  z.object({ action: z.literal("settings"), teamSize: z.enum(["1", "2", "3", "4", "5"]).optional(), maxPlayers: z.enum(["2", "3", "4"]).optional(), deskId: z.string().optional(), rounds: z.enum(["1", "2", "3", "4", "5"]).optional(), stakes: z.enum(["true", "false"]).optional() }),
+  z.object({ action: z.literal("queue"), kind: z.enum(["casual", "ranked"]), teamSize: z.enum(["1", "2", "3", "4", "5"]).optional(), deskId: z.string().optional(), rounds: z.enum(["1", "2", "3", "4", "5"]).optional(), stakes: z.enum(["true", "false"]).optional() }),
   z.object({ action: z.literal("cancel") }),
 ]);
 
