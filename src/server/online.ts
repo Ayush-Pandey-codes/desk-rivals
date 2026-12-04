@@ -107,15 +107,16 @@ export async function updateRoomSettings(me: UserRow, settings: { teamSize?: num
   const cur = await membership(me.id);
   if (!cur) throw new HttpError(404, "You are not in a room");
   if (cur.room.hostId !== me.id) throw new HttpError(403, "Only the host can change room settings");
+  const current = cur.room.settings as { teamSize?: number; maxPlayers?: number; deskId?: string; rounds?: number; stakes?: boolean };
   const [room] = await db
     .update(rooms)
     .set({
       settings: {
-        teamSize: settings.teamSize ?? (cur.room.settings as { teamSize?: number })?.teamSize ?? 1,
-        maxPlayers: settings.maxPlayers ?? (cur.room.settings as { maxPlayers?: number })?.maxPlayers ?? 2,
-        deskId: settings.deskId ?? (cur.room.settings as { deskId?: string })?.deskId ?? "oak",
-        rounds: settings.rounds ?? (cur.room.settings as { rounds?: number })?.rounds ?? 1,
-        stakes: settings.stakes ?? (cur.room.settings as { stakes?: boolean })?.stakes ?? false,
+        teamSize: Math.max(1, Math.min(5, settings.teamSize ?? current.teamSize ?? 1)),
+        maxPlayers: Math.max(2, Math.min(4, settings.maxPlayers ?? current.maxPlayers ?? 2)),
+        deskId: settings.deskId ?? current.deskId ?? "oak",
+        rounds: Math.max(1, Math.min(5, settings.rounds ?? current.rounds ?? 1)),
+        stakes: settings.stakes ?? current.stakes ?? false,
       },
       updatedAt: new Date(),
     })

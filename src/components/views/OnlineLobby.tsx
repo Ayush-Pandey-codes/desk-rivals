@@ -127,6 +127,15 @@ export function OnlineLobby() {
     }
   };
 
+  const adjustSetting = (field: "teamSize" | "maxPlayers" | "rounds", delta: number) => {
+    const current = room?.settings?.[field] ?? (field === "maxPlayers" ? 2 : 1);
+    let next = current + delta;
+    if (field === "teamSize") next = Math.max(1, Math.min(5, next));
+    if (field === "maxPlayers") next = Math.max(2, Math.min(4, next));
+    if (field === "rounds") next = Math.max(1, Math.min(5, next));
+    void act("settings", { action: "settings", [field]: String(next) });
+  };
+
   const social = async (body: Record<string, unknown>, okMessage: string) => {
     setBusy(JSON.stringify(body));
     try {
@@ -251,47 +260,57 @@ export function OnlineLobby() {
               {isHost ? (
                 <div className="mt-4 rounded-xl border border-line bg-panel2/50 p-3">
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Room settings</h3>
-                  <div className="mt-2 grid gap-3 sm:grid-cols-5">
+                  <div className="mt-2 grid gap-4 sm:grid-cols-3">
                     <div className="flex flex-col gap-1 min-w-0">
                       <label className="text-[10px] text-muted uppercase w-full">Pens per player</label>
-                      <div className="flex flex-wrap gap-1 w-full">
-                        {[1, 3, 5].map((n) => (
-                          <button
-                            key={n}
-                            onClick={() => void act("settings", { action: "settings", teamSize: String(n) })}
-                            className={`w-full rounded-lg px-2 py-1 text-xs font-medium text-center transition ${
-                              room.settings?.teamSize === n ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
-                            }`}
-                          >
-                            {n}
-                          </button>
-                        ))}
+                      <div className="flex items-center gap-1 w-full">
+                        <button
+                          onClick={() => void adjustSetting("teamSize", -1)}
+                          className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                        >
+                          −
+                        </button>
+                        <span className="w-8 text-center text-xs font-semibold text-ink">
+                          {room.settings?.teamSize ?? 1}
+                        </span>
+                        <button
+                          onClick={() => void adjustSetting("teamSize", 1)}
+                          className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                        >
+                          +
+                        </button>
                       </div>
+                      <p className="mt-0.5 text-[10px] text-muted">1–5 pens per player</p>
                     </div>
                     <div className="flex flex-col gap-1 min-w-0">
                       <label className="text-[10px] text-muted uppercase w-full">Max players</label>
-                      <div className="flex flex-wrap gap-1 w-full">
-                        {[2, 3, 4].map((n) => (
-                          <button
-                            key={n}
-                            onClick={() => void act("settings", { action: "settings", maxPlayers: String(n) })}
-                            className={`w-full rounded-lg px-2 py-1 text-xs font-medium text-center transition ${
-                              room.settings?.maxPlayers === n ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
-                            }`}
-                          >
-                            {n}
-                          </button>
-                        ))}
+                      <div className="flex items-center gap-1 w-full">
+                        <button
+                          onClick={() => void adjustSetting("maxPlayers", -1)}
+                          className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                        >
+                          −
+                        </button>
+                        <span className="w-8 text-center text-xs font-semibold text-ink">
+                          {room.settings?.maxPlayers ?? 2}
+                        </span>
+                        <button
+                          onClick={() => void adjustSetting("maxPlayers", 1)}
+                          className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                        >
+                          +
+                        </button>
                       </div>
+                      <p className="mt-0.5 text-[10px] text-muted">2–4 players</p>
                     </div>
                     <div className="flex flex-col gap-1 min-w-0">
                       <label className="text-[10px] text-muted uppercase w-full">Desk</label>
-                      <div className="flex flex-wrap gap-1 w-full">
+                      <div className="flex gap-1 w-full">
                         {["oak", "walnut", "maple"].map((d) => (
                           <button
                             key={d}
                             onClick={() => void act("settings", { action: "settings", deskId: d })}
-                            className={`w-full rounded-lg px-2 py-1 text-xs font-medium text-center transition ${
+                            className={`flex-1 rounded-lg px-2 py-1 text-xs font-medium text-center transition ${
                               room.settings?.deskId === d ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
                             }`}
                           >
@@ -302,26 +321,31 @@ export function OnlineLobby() {
                     </div>
                     <div className="flex flex-col gap-1 min-w-0">
                       <label className="text-[10px] text-muted uppercase w-full">Rounds</label>
-                      <div className="flex flex-wrap gap-1 w-full">
-                        {[1, 3, 5].map((n) => (
-                          <button
-                            key={n}
-                            onClick={() => void act("settings", { action: "settings", rounds: String(n) })}
-                            className={`w-full rounded-lg px-2 py-1 text-xs font-medium text-center transition ${
-                              room.settings?.rounds === n ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
-                            }`}
-                          >
-                            {n === 1 ? "Single" : `Best of ${n}`}
-                          </button>
-                        ))}
+                      <div className="flex items-center gap-1 w-full">
+                        <button
+                          onClick={() => void adjustSetting("rounds", -1)}
+                          className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                        >
+                          −
+                        </button>
+                        <span className="w-8 text-center text-xs font-semibold text-ink">
+                          {room.settings?.rounds === 1 ? "Single" : `Best of ${room.settings?.rounds ?? 1}`}
+                        </span>
+                        <button
+                          onClick={() => void adjustSetting("rounds", 1)}
+                          className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                        >
+                          +
+                        </button>
                       </div>
+                      <p className="mt-0.5 text-[10px] text-muted">Single, Best of 3/5</p>
                     </div>
-                    <div className="flex flex-col gap-1 min-w-0">
+                    <div className="flex flex-col gap-1 min-w-0 col-span-3">
                       <label className="text-[10px] text-muted uppercase w-full">Stakes</label>
-                      <div className="flex flex-wrap gap-1 w-full">
+                      <div className="flex gap-1 w-full">
                         <button
                           onClick={() => void act("settings", { action: "settings", stakes: "true" })}
-                          className={`w-full rounded-lg px-2 py-1 text-xs font-medium text-center transition ${
+                          className={`flex-1 rounded-lg py-1.5 text-xs font-medium text-center transition ${
                             room.settings?.stakes ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
                           }`}
                         >
@@ -329,7 +353,7 @@ export function OnlineLobby() {
                         </button>
                         <button
                           onClick={() => void act("settings", { action: "settings", stakes: "false" })}
-                          className={`w-full rounded-lg px-2 py-1 text-xs font-medium text-center transition ${
+                          className={`flex-1 rounded-lg py-1.5 text-xs font-medium text-center transition ${
                             !room.settings?.stakes ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
                           }`}
                         >
@@ -337,7 +361,7 @@ export function OnlineLobby() {
                         </button>
                       </div>
                       {room.settings?.stakes ? (
-                        <p className="mt-1 text-[10px] text-goldsoft w-full">Winner takes a pen from each loser.</p>
+                        <p className="mt-0.5 text-[10px] text-goldsoft w-full">Winner takes a pen from each loser.</p>
                       ) : null}
                     </div>
                   </div>
