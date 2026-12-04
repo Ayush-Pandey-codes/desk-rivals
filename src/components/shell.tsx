@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import {
   Award,
   Gamepad2,
@@ -222,7 +223,7 @@ export function markLoggedOut(loggedOut: boolean): void {
 /* ----------------------------------------------------------- primitives */
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "wood" | "ghost" | "danger" | "subtle";
+  variant?: "primary" | "wood" | "ghost" | "danger" | "subtle" | "glow";
   size?: "sm" | "md" | "lg";
   loading?: boolean;
 };
@@ -235,6 +236,8 @@ export function Button({ variant = "primary", size = "md", loading, className = 
     ghost: "border border-line bg-panel2/70 text-ink hover:border-gold/50 hover:bg-panel2",
     subtle: "text-muted hover:text-ink hover:bg-panel2/60",
     danger: "border border-danger/40 bg-danger/15 text-[#ffb4ab] hover:bg-danger/25",
+    glow:
+      "bg-gradient-to-b from-[#f3d27a] to-[#d9a531] text-[#23190a] font-semibold shadow-[0_0_0_rgba(232,184,74,0)] hover:shadow-[0_0_20px_rgba(232,184,74,0.45)] hover:bg-gradient-to-br hover:from-[#ffd978] hover:to-[#d9a531]",
   };
   const sizes: Record<string, string> = {
     sm: "h-8 px-3 text-xs rounded-lg gap-1.5",
@@ -290,6 +293,33 @@ export function Spinner({ label = "Loading" }: { label?: string }) {
   return (
     <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted">
       <Loader2 className="h-4 w-4 animate-spin text-gold" />
+      {label}
+    </div>
+  );
+}
+
+/** Vengeance UI-style kinetic loader: a ripple of dots that surges back and forth. */
+export function KineticLoader({ label = "Loading" }: { label?: string }) {
+  return (
+    <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted">
+      <div className="flex items-center gap-1">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <motion.div
+            key={i}
+            className="h-1 w-1.5 rounded-full bg-gold shadow-[0_0_8px_rgba(232,184,74,0.6)]"
+            animate={{
+              scaleY: [1, 0.4, 1],
+              opacity: [1, 0.4, 1],
+            }}
+            transition={{
+              duration: 0.8,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: i * 0.1,
+            }}
+          />
+        ))}
+      </div>
       {label}
     </div>
   );

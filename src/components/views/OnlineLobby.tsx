@@ -2,9 +2,10 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Copy, Crown, Loader2, LogOut, Swords, UserPlus, Users, Wifi, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { Check, Copy, Crown, Gamepad2, LogOut, PenTool, Settings, Swords, Search, Trophy, User, UserPlus, Users, Wifi, X } from "lucide-react";
 import { api, useAsync, useRealtime } from "@/lib/api";
-import { Avatar, Badge, Button, Card, Empty, Spinner, useApp } from "@/components/shell";
+import { Avatar, Badge, Button, Card, Empty, KineticLoader, Spinner, useApp } from "@/components/shell";
 import { tierColor } from "@/shared/progression";
 import type { FriendView, InviteView, RealtimeEvent, RoomView } from "@/shared/types";
 
@@ -32,6 +33,9 @@ export function OnlineLobby() {
     casual: { teamSize: 1, deskId: "oak", rounds: 1, stakes: false },
     ranked: { teamSize: 1, deskId: "oak", rounds: 1, stakes: false },
   });
+
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [commandFilter, setCommandFilter] = useState("");
 
   const adjustQueueSetting = (kind: QueueKind, field: "teamSize" | "rounds", delta: number) => {
     setQueueSettings((s) => {
@@ -118,6 +122,19 @@ export function OnlineLobby() {
     }, 5000);
     return () => clearInterval(tick);
   }, [searching, router]);
+
+  // Skiper UI-style command palette: open with ⌘K / Ctrl+K.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setCommandOpen((o) => !o);
+      }
+      if (e.key === "Escape" && commandOpen) setCommandOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [commandOpen]);
 
   // Join a room from an invitation link.
   useEffect(() => {
@@ -221,7 +238,7 @@ export function OnlineLobby() {
           <p className="mt-1 text-xs text-muted">Casual is a relaxed match on a desk of your choice. Ranked is a competitive match on Classic Oak that moves your skill rating. Pick your settings below before searching.</p>
           {searching ? (
             <div className="mt-4 rounded-xl border border-gold/40 bg-gold/5 p-4 text-center">
-              <Loader2 className="mx-auto h-6 w-6 animate-spin text-gold" />
+              <KineticLoader label="Searching…" />
               <p className="mt-2 text-sm font-semibold text-ink">Searching for a {searching} opponent…</p>
               <p className="text-xs text-muted">{elapsed}s elapsed</p>
               <Button className="mt-3" variant="ghost" size="sm" onClick={() => void act("cancel", { action: "cancel" }).then(() => setSearching(null))}>
@@ -230,10 +247,10 @@ export function OnlineLobby() {
             </div>
           ) : (
             <>
-              <Button size="lg" variant="wood" loading={busy === "casual"} onClick={() => void act("casual", { action: "queue", kind: "casual", ...queueSettings.casual })}>
+              <Button size="lg" variant="glow" loading={busy === "casual"} onClick={() => void act("casual", { action: "queue", kind: "casual", ...queueSettings.casual })}>
                 <Swords className="h-4 w-4" /> Casual
               </Button>
-              <Button size="lg" loading={busy === "ranked"} onClick={() => void act("ranked", { action: "queue", kind: "ranked", ...queueSettings.ranked })}>
+              <Button size="lg" variant="glow" loading={busy === "ranked"} onClick={() => void act("ranked", { action: "queue", kind: "ranked", ...queueSettings.ranked })}>
                 <Crown className="h-4 w-4" /> Ranked
               </Button>
 
@@ -616,6 +633,82 @@ export function OnlineLobby() {
         )}
       </Card>
     </div>
+  );
+
+  const commands = [
+    { label: "Play", href: "/play", icon: Gamepad2 },
+    { label: "Online", href: "/online", icon: Wifi },
+    { label: "Compete", href: "/compete", icon: Trophy },
+    { label: "Social", href: "/social", icon: Users },
+    { label: "Pens", href: "/pens", icon: PenTool },
+    { label: "Settings", href: "/settings", icon: Settings },
+    { label: "Profile", href: "/profile", icon: User },
+  ];
+
+  const filtered = commands.filter((c) =>
+    c.label.toLowerCase().includes(commandFilter.toLowerCase()),
+  );
+
+  return (
+    <>
+      {commandOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-start justify-center pt-16 p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCommandOpen(false);
+          }}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="w-full max-w-md rounded-2xl border border-line bg-panel p-1 shadow-2xl backdrop-blur-md"
+          >
+            <div className="flex items-center gap-2 rounded-xl border border-line bg-panel2 px-3 py-2">
+              <Search className="h-4 w-4 text-muted" />
+              <input
+                autoFocus
+                value={commandFilter}
+                onChange={(e) => setCommandFilter(e.target.value)}
+                placeholder="Jump to…"
+                className="flex-1 bg-transparent text-ink outline-none text-sm"
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setCommandOpen(false);
+                }}
+              />
+              <button
+                onClick={() => setCommandOpen(false)}
+                className="rounded p-1 text-muted hover:bg-panel2 hover:text-ink"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="max-h-[60vh] overflow-y-auto py-1">
+              {filtered.map((c) => {
+                const Icon = c.icon;
+                return (
+                  <button
+                    key={c.href}
+                    onClick={() => {
+                      setCommandOpen(false);
+                      router.push(c.href);
+                    }}
+                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-gold/10 hover:text-goldsoft"
+                  >
+                    <Icon className="h-4 w-4 text-muted" />
+                    <span className="text-ink">{c.label}</span>
+                  </button>
+                );
+              })}
+              {filtered.length === 0 && (
+                <div className="px-3 py-2 text-xs text-muted">No matches</div>
+              )}
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </>
   );
 }
 
