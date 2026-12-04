@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Check, Lock, ShoppingBag, Sparkles, X } from "lucide-react";
 import { api, useAsync } from "@/lib/api";
+import { AnimatedRays } from "@/components/ui/animated-rays";
 import { audio } from "@/game/audio";
 import { Badge, Button, Card, CoinIcon, Modal, PenPreview, RarityBadge, RARITY_STYLE, Spinner, StatBar, Tabs, useApp } from "@/components/shell";
 import { RARITY_LABEL, RARITY_ORDER, type PenOwnershipView, type Rarity } from "@/shared/types";
@@ -98,8 +99,9 @@ export function PensView() {
   if (loaded.loading && !list.length) return <Spinner label="Opening the pencil case…" />;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-24 pt-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto max-w-7xl px-4 pb-24 pt-6 relative overflow-hidden">
+      <AnimatedRays className="absolute inset-0 -z-10 opacity-30" />
+      <div className="flex flex-wrap items-end justify-between gap-3 relative z-10">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-wide text-ink">{tab === "shop" ? "Pen Shop" : "Pen Collection"}</h1>
           <p className="mt-1 text-sm text-muted">
@@ -192,10 +194,10 @@ export function PensView() {
         </select>
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {visible.map((pen) => (
-          <button key={pen.id} onClick={() => setSelected(pen)} className="text-left">
-            <Card className={`h-full border p-4 transition hover:-translate-y-0.5 ${RARITY_STYLE[pen.rarity].ring} ${RARITY_STYLE[pen.rarity].glow}`}>
+          <button key={pen.id} onClick={() => setSelected(pen)} className="text-left group">
+            <Card className={`h-full border p-4 transition group-hover:-translate-y-1 group-hover:border-gold/50 ${RARITY_STYLE[pen.rarity].ring} ${RARITY_STYLE[pen.rarity].glow}`}>
               <div className="flex items-center justify-between">
                 <RarityBadge rarity={pen.rarity} />
                 {pen.owned ? (

@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Bot, Check, Play, Plus, Swords, Target, Users, X } from "lucide-react";
 import { api, useAsync } from "@/lib/api";
+import { AnimatedRays } from "@/components/ui/animated-rays";
 import { Badge, Button, Card, PenPreview, RarityBadge, Spinner, Tabs, useApp } from "@/components/shell";
 import { DESK_LIST, PENS } from "@/shared/pens";
 import { CHALLENGES } from "@/shared/progression";
@@ -21,10 +22,11 @@ function Option({ active, onClick, title, text }: { active: boolean; onClick: ()
   return (
     <button
       onClick={onClick}
-      className={`rounded-xl border px-3 py-2.5 text-left transition ${
-        active ? "border-gold/60 bg-gold/10 text-ink" : "border-line bg-panel2/60 text-muted hover:border-line hover:text-ink"
+      className={`relative overflow-hidden rounded-xl border px-3 py-2.5 text-left transition group ${
+        active ? "border-gold/60 bg-gold/10 text-ink" : "border-line bg-panel2/60 text-muted hover:border-gold/30 hover:text-ink"
       }`}
     >
+      <span className="absolute left-0 top-0 h-full w-[3px] bg-gold scale-x-0 group-hover:scale-x-100 active:scale-x-100 transition-transform origin-left" />
       <p className="text-sm font-semibold text-ink">{title}</p>
       {text ? <p className="mt-0.5 text-[11px] leading-snug text-muted">{text}</p> : null}
     </button>
@@ -152,8 +154,9 @@ export function PlaySetup() {
   if (pens.loading && !pens.data) return <Spinner label="Preparing the desk…" />;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-24 pt-6">
-      <h1 className="font-display text-2xl font-bold tracking-wide text-ink">Play</h1>
+    <div className="mx-auto max-w-5xl px-4 pb-24 pt-6 relative overflow-hidden">
+      <AnimatedRays className="absolute inset-0 -z-10 opacity-40" />
+      <h1 className="font-display text-2xl font-bold tracking-wide text-ink relative z-10">Play</h1>
       <p className="mt-1 text-sm text-muted">Choose a mode, pick your pens and take the first shot.</p>
       <div className="mt-4">
         <Tabs<Tab>

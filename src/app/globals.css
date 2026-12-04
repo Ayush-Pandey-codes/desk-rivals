@@ -13,6 +13,7 @@
   --color-muted: #a39a8e;
   --color-danger: #e0564a;
   --color-ok: #58c98b;
+--stripe-color: rgba(232, 184, 74, 0.35);
   --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Cinzel", Georgia, "Times New Roman", serif;
 }
@@ -56,4 +57,13 @@ body {
 
 input[type="range"] {
   accent-color: #e8b84a;
+}
+
+@keyframes aurora-bg {
+  0% { background-position: 0% 50%, 50% 0%; }
+  50% { background-position: 100% 50%, 50% 100%; }
+  100% { background-position: 0% 50%, 50% 0%; }
+}
+.animate-aurora-bg {
+  animation: aurora-bg 10s ease-in-out infinite;
 }

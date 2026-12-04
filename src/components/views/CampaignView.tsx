@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Crown, Play, Sword, Trophy, X } from "lucide-react";
 import { api } from "@/lib/api";
+import { AnimatedRays } from "@/components/ui/animated-rays";
 import { Avatar, Badge, Button, Card, Empty, Spinner, useApp } from "@/components/shell";
 import { CAMPAIGN_RIVALS, type CampaignRival } from "@/shared/progression";
 
@@ -29,8 +30,9 @@ export function CampaignView() {
   const beatenCount = state.beatenRivals.length;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-24 pt-6">
-      <h1 className="font-display text-2xl font-bold tracking-wide text-ink">Solo Campaign</h1>
+    <div className="mx-auto max-w-5xl px-4 pb-24 pt-6 relative overflow-hidden">
+      <AnimatedRays className="absolute inset-0 -z-10 opacity-30" />
+      <h1 className="font-display text-2xl font-bold tracking-wide text-ink relative z-10">Solo Campaign</h1>
       <p className="mt-1 text-sm text-muted">Climb the bench. Beat each rival, take their pen, unlock the next.</p>
 
       <div className="mt-5 space-y-4">
@@ -108,13 +110,13 @@ export function CampaignView() {
               const current = state.currentRival?.id === r.id;
               const upcoming = !beaten && !current;
               return (
-                <div key={r.id} className={`rounded-xl border p-3 transition ${
+                <div key={r.id} className={`rounded-xl border p-3 transition group ${
                   beaten
                     ? "border-ok bg-ok/10"
                     : current
                       ? "border-gold bg-gold/10"
                       : upcoming
-                        ? "border-line bg-panel2/50 hover:border-gold/30"
+                        ? "border-line bg-panel2/50 hover:border-gold/30 group-hover:shadow-[0_0_20px_rgba(232,184,74,0.2)]"
                         : "border-zinc-600/30 bg-zinc-600/10"
                 }`}>
                   <div className="flex items-center gap-2 mb-1">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import { Check, Search, UserMinus, UserPlus, Users, X } from "lucide-react";
 import { api, useAsync, useRealtime } from "@/lib/api";
+import { AnimatedRays } from "@/components/ui/animated-rays";
 import { Avatar, Badge, Button, Card, Empty, Spinner, useApp } from "@/components/shell";
 import type { FriendRequestView, FriendView, InviteView, RealtimeEvent } from "@/shared/types";
 
@@ -79,8 +80,9 @@ export function SocialView() {
   const pendingInvites = invites.data?.invites ?? [];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-24 pt-6">
-      <h1 className="font-display text-2xl font-bold tracking-wide text-ink">Friends</h1>
+    <div className="mx-auto max-w-6xl px-4 pb-24 pt-6 relative overflow-hidden">
+      <AnimatedRays className="absolute inset-0 -z-10 opacity-30" />
+      <h1 className="font-display text-2xl font-bold tracking-wide text-ink relative z-10">Friends</h1>
       <p className="mt-1 text-sm text-muted">Add rivals, see who is online and invite them to private matches.</p>
 
       {pendingInvites.length ? (

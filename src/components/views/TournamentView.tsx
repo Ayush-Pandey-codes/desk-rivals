@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Crown, Play, Plus, Swords, Trophy, Users, X } from "lucide-react";
 import { api } from "@/lib/api";
+import { AnimatedRays } from "@/components/ui/animated-rays";
 import { Avatar, Badge, Button, Card, Empty, Spinner, useApp } from "@/components/shell";
 
 interface TournamentData {
@@ -53,8 +54,9 @@ export function TournamentView() {
   const currentRound = tournament.bracket?.rounds?.[tournament.currentRound - 1] ?? null;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-24 pt-6">
-      <div className="flex items-center justify-between gap-3">
+    <div className="mx-auto max-w-6xl px-4 pb-24 pt-6 relative overflow-hidden">
+      <AnimatedRays className="absolute inset-0 -z-10 opacity-30" />
+      <div className="flex items-center justify-between gap-3 relative z-10">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-wide text-ink">{tournament.name}</h1>
           <p className="mt-1 text-sm text-muted">{tournament.size}-player bracket · {tournament.status}</p>

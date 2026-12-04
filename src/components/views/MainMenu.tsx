@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { api, useAsync } from "@/lib/api";
 import { audio } from "@/game/audio";
+import { AnimatedRays } from "@/components/ui/animated-rays";
 import { Avatar, Badge, Button, Card, CoinIcon, Logo, useApp, type ProgressionData } from "@/components/shell";
 import { levelProgress } from "@/shared/progression";
 
@@ -40,6 +41,25 @@ const SECONDARY = [
   { href: "/profile", label: "Profile", icon: User },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
+
+function ModeLink({ href, title, text, icon: Icon }: { href: string; title: string; text: string; icon: any }) {
+  return (
+    <Link href={href} className="group block">
+      <Card className="h-full p-5 transition group-hover:border-gold/50 group-hover:-translate-y-1">
+        <div className="flex items-start gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-woodlight/30 bg-gradient-to-br from-[#3a2717] to-[#1d140c] text-gold group-hover:from-gold group-hover:to-[#d9a531]">
+            <Icon className="h-5 w-5" />
+          </span>
+          <div>
+            <h2 className="font-display text-base font-bold tracking-wide text-ink group-hover:text-goldsoft">{title}</h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted">{text}</p>
+          </div>
+        </div>
+        <div className="mt-4 w-full h-[2px] bg-gradient-to-r from-transparent via-gold/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+      </Card>
+    </Link>
+  );
+}
 
 export function MainMenu() {
   const { user, refresh, toast } = useApp();
@@ -65,12 +85,9 @@ export function MainMenu() {
   return (
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-4 sm:pt-6">
       <section className="relative overflow-hidden rounded-3xl border border-line">
+        <AnimatedRays className="inset-0 -z-10" />
         <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/assets/hero.jpg')" }}
-          aria-hidden="true"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0d0b09]/95 via-[#0d0b09]/80 to-[#0d0b09]/35" aria-hidden="true" />
+          className="absolute inset-0 bg-gradient-to-r from-[#0d0b09]/98 via-[#0d0b09]/85 to-[#0d0b09]/40" aria-hidden="true" />
         <div className="relative grid gap-6 px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div>
             <Badge tone="gold">
@@ -172,24 +189,9 @@ export function MainMenu() {
       </section>
 
       <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {MODES.map((m) => {
-          const Icon = m.icon;
-          return (
-            <Link key={m.href} href={m.href} className="group">
-              <Card className="h-full p-4 transition group-hover:-translate-y-0.5 group-hover:border-gold/40">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-woodlight/30 bg-gradient-to-br from-[#3a2717] to-[#1d140c] text-gold">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <h2 className="font-display text-base font-bold tracking-wide text-ink group-hover:text-goldsoft">{m.title}</h2>
-                    <p className="mt-1 text-xs leading-relaxed text-muted">{m.text}</p>
-                  </div>
-                </div>
-              </Card>
-            </Link>
-          );
-        })}
+        {MODES.map((m) => (
+          <ModeLink key={m.href} href={m.href} title={m.title} text={m.text} icon={m.icon} />
+        ))}
       </section>
 
       <section className="mt-4 flex flex-wrap gap-2">

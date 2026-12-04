@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Award, Camera, Check, KeyRound, Lock, LogOut, Trophy, UserPlus, Volume2, VolumeX } from "lucide-react";
 import { api, setSessionToken, useAsync } from "@/lib/api";
+import { AnimatedRays } from "@/components/ui/animated-rays";
+import { FaqAccordion } from "@/components/ui/faq-accordion";
 import { audio } from "@/game/audio";
 import {
   AVATAR_PRESET_LIST,
@@ -151,7 +153,8 @@ export function ProfileView() {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-24 pt-6">
+    <div className="mx-auto max-w-6xl px-4 pb-24 pt-6 relative overflow-hidden">
+      <AnimatedRays className="absolute inset-0 -z-10 opacity-30" />
       <Card className="p-5">
         <div className="flex flex-wrap items-center gap-4">
           <Avatar value={editing ? avatar : p.avatar} name={p.username} size={84} />
@@ -513,10 +516,34 @@ export function AuthView() {
           >
             I have saved it
           </Button>
-        </Card>
-      </div>
-    );
-  }
+      </Card>
+
+      <Card className="mt-4 p-4">
+        <FaqAccordion
+          title="Desk Rivals help"
+          items={[
+            {
+              question: "How do I start a match?",
+              answer: "Go to Play, pick a mode and your pens, then tap Start match. The CPU moves right after your flick.",
+            },
+            {
+              question: "What are stakes?",
+              answer: "In stakes matches, the winner takes a transferable pen from each loser. Starter pens can never be lost.",
+            },
+            {
+              question: "How does ranked work?",
+              answer: "Ranked uses Elo matchmaking on Classic Oak. Placement matches move your rating faster until you complete 5.",
+            },
+            {
+              question: "Can I play without cookies?",
+              answer: "Yes. The app falls back to a bearer token stored in localStorage when the browser refuses cookies.",
+            },
+          ]}
+        />
+      </Card>
+    </div>
+  );
+}
 
   return (
     <div className="mx-auto max-w-md px-4 pb-24 pt-10">

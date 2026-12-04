@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Crown, Medal, Play, Trophy, X } from "lucide-react";
 import { api, useAsync } from "@/lib/api";
+import { AnimatedRays } from "@/components/ui/animated-rays";
 import { Avatar, Badge, Button, Card, Empty, Spinner, Tabs, useApp } from "@/components/shell";
 import { tierColor } from "@/shared/progression";
 import type { ChampionshipView, LeaderboardView } from "@/shared/types";
@@ -55,8 +56,9 @@ export function CompeteView() {
   const current = c?.rounds[c.current];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-24 pt-6">
-      <h1 className="font-display text-2xl font-bold tracking-wide text-ink">Compete</h1>
+    <div className="mx-auto max-w-6xl px-4 pb-24 pt-6 relative overflow-hidden">
+      <AnimatedRays className="absolute inset-0 -z-10 opacity-30" />
+      <h1 className="font-display text-2xl font-bold tracking-wide text-ink relative z-10">Compete</h1>
       <p className="mt-1 text-sm text-muted">Win the Crimson Cup or climb the ranked ladder.</p>
       <div className="mt-4">
         <Tabs<Tab>

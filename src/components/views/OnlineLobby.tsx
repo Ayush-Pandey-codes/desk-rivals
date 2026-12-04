@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Check, Copy, Crown, Gamepad2, LogOut, PenTool, Settings, Swords, Search, Trophy, User, UserPlus, Users, Wifi, X } from "lucide-react";
 import { api, useAsync, useRealtime } from "@/lib/api";
+import { AnimatedRays } from "@/components/ui/animated-rays";
 import { Avatar, Badge, Button, Card, Empty, KineticLoader, Spinner, useApp } from "@/components/shell";
 import { tierColor } from "@/shared/progression";
 import type { FriendView, InviteView, RealtimeEvent, RoomView } from "@/shared/types";
@@ -208,8 +209,9 @@ export function OnlineLobby() {
   const canStart = !!room && room.members.length >= 2 && room.members.length <= (room.settings?.maxPlayers ?? 4) && room.members.every((m) => m.ready);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-24 pt-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto max-w-6xl px-4 pb-24 pt-6 relative overflow-hidden">
+      <AnimatedRays className="absolute inset-0 -z-10 opacity-30" />
+      <div className="flex flex-wrap items-end justify-between gap-3 relative z-10">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-wide text-ink">Online Multiplayer</h1>
           <p className="mt-1 text-sm text-muted">Every match is simulated on the server – same physics, no cheating.</p>
@@ -263,14 +265,14 @@ export function OnlineLobby() {
                     <div className="flex items-center gap-1 w-full">
                       <button
                         onClick={() => void adjustQueueSetting("casual", "teamSize", -1)}
-                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] hover:scale-110 transition-transform"
                       >
                         −
                       </button>
                       <span className="w-8 text-center text-xs font-semibold text-ink">{queueSettings.casual.teamSize}</span>
                       <button
                         onClick={() => void adjustQueueSetting("casual", "teamSize", 1)}
-                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] hover:scale-110 transition-transform"
                       >
                         +
                       </button>
@@ -342,14 +344,14 @@ export function OnlineLobby() {
                     <div className="flex items-center gap-1 w-full">
                       <button
                         onClick={() => void adjustQueueSetting("ranked", "teamSize", -1)}
-                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] hover:scale-110 transition-transform"
                       >
                         −
                       </button>
                       <span className="w-8 text-center text-xs font-semibold text-ink">{queueSettings.ranked.teamSize}</span>
                       <button
                         onClick={() => void adjustQueueSetting("ranked", "teamSize", 1)}
-                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] transition"
+                        className="w-8 h-8 rounded-lg border border-line bg-panel2 flex items-center justify-center text-xs font-bold text-ink hover:bg-gold hover:text-[#23190a] hover:scale-110 transition-transform"
                       >
                         +
                       </button>
