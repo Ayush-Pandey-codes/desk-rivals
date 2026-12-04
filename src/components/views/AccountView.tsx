@@ -617,6 +617,18 @@ export function AuthView() {
           <Button className="w-full" size="lg" loading={busy} onClick={() => void submit()}>
             {mode === "login" ? "Log in" : mode === "register" ? "Create account" : "Reset password"}
           </Button>
+          {process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? (
+            <div className="mt-4">
+                <Button
+                className="w-full"
+                size="lg"
+                // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+                onClick={() => void (window.location.href = "/api/auth/google")}
+              >
+                Continue with Google
+              </Button>
+            </div>
+          ) : null}
         </div>
         <p className="mt-4 text-[11px] leading-relaxed text-muted">
           Passwords are hashed with scrypt and sessions use HTTP-only cookies. We never share your data with third
