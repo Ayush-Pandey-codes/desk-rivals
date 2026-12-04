@@ -251,15 +251,15 @@ export function OnlineLobby() {
               {isHost ? (
                 <div className="mt-4 rounded-xl border border-line bg-panel2/50 p-3">
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Room settings</h3>
-                  <div className="mt-2 grid gap-3 sm:grid-cols-4">
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[10px] text-muted uppercase">Pens per player</label>
-                      <div className="flex gap-1">
+                  <div className="mt-2 grid gap-3 sm:grid-cols-5">
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <label className="text-[10px] text-muted uppercase w-full">Pens per player</label>
+                      <div className="flex flex-wrap gap-1 w-full">
                         {[1, 3, 5].map((n) => (
                           <button
                             key={n}
                             onClick={() => void act("settings", { action: "settings", teamSize: String(n) })}
-                            className={`rounded-lg px-2 py-1 text-xs font-medium transition ${
+                            className={`w-full rounded-lg px-2 py-1 text-xs font-medium text-center transition ${
                               room.settings?.teamSize === n ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
                             }`}
                           >
@@ -268,14 +268,14 @@ export function OnlineLobby() {
                         ))}
                       </div>
                     </div>
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[10px] text-muted uppercase">Max players</label>
-                      <div className="flex gap-1">
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <label className="text-[10px] text-muted uppercase w-full">Max players</label>
+                      <div className="flex flex-wrap gap-1 w-full">
                         {[2, 3, 4].map((n) => (
                           <button
                             key={n}
                             onClick={() => void act("settings", { action: "settings", maxPlayers: String(n) })}
-                            className={`rounded-lg px-2 py-1 text-xs font-medium transition ${
+                            className={`w-full rounded-lg px-2 py-1 text-xs font-medium text-center transition ${
                               room.settings?.maxPlayers === n ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
                             }`}
                           >
@@ -284,14 +284,14 @@ export function OnlineLobby() {
                         ))}
                       </div>
                     </div>
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[10px] text-muted uppercase">Desk</label>
-                      <div className="flex gap-1">
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <label className="text-[10px] text-muted uppercase w-full">Desk</label>
+                      <div className="flex flex-wrap gap-1 w-full">
                         {["oak", "walnut", "maple"].map((d) => (
                           <button
                             key={d}
                             onClick={() => void act("settings", { action: "settings", deskId: d })}
-                            className={`rounded-lg px-2 py-1 text-xs font-medium transition ${
+                            className={`w-full rounded-lg px-2 py-1 text-xs font-medium text-center transition ${
                               room.settings?.deskId === d ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
                             }`}
                           >
@@ -300,14 +300,14 @@ export function OnlineLobby() {
                         ))}
                       </div>
                     </div>
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[10px] text-muted uppercase">Rounds</label>
-                      <div className="flex gap-1">
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <label className="text-[10px] text-muted uppercase w-full">Rounds</label>
+                      <div className="flex flex-wrap gap-1 w-full">
                         {[1, 3, 5].map((n) => (
                           <button
                             key={n}
                             onClick={() => void act("settings", { action: "settings", rounds: String(n) })}
-                            className={`rounded-lg px-2 py-1 text-xs font-medium transition ${
+                            className={`w-full rounded-lg px-2 py-1 text-xs font-medium text-center transition ${
                               room.settings?.rounds === n ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
                             }`}
                           >
@@ -316,12 +316,12 @@ export function OnlineLobby() {
                         ))}
                       </div>
                     </div>
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[10px] text-muted uppercase">Stakes</label>
-                      <div className="flex gap-1">
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <label className="text-[10px] text-muted uppercase w-full">Stakes</label>
+                      <div className="flex flex-wrap gap-1 w-full">
                         <button
                           onClick={() => void act("settings", { action: "settings", stakes: "true" })}
-                          className={`rounded-lg px-2 py-1 text-xs font-medium transition ${
+                          className={`w-full rounded-lg px-2 py-1 text-xs font-medium text-center transition ${
                             room.settings?.stakes ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
                           }`}
                         >
@@ -329,7 +329,7 @@ export function OnlineLobby() {
                         </button>
                         <button
                           onClick={() => void act("settings", { action: "settings", stakes: "false" })}
-                          className={`rounded-lg px-2 py-1 text-xs font-medium transition ${
+                          className={`w-full rounded-lg px-2 py-1 text-xs font-medium text-center transition ${
                             !room.settings?.stakes ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
                           }`}
                         >
@@ -337,7 +337,7 @@ export function OnlineLobby() {
                         </button>
                       </div>
                       {room.settings?.stakes ? (
-                        <p className="mt-1 text-[10px] text-goldsoft">Winner takes a pen from each loser.</p>
+                        <p className="mt-1 text-[10px] text-goldsoft w-full">Winner takes a pen from each loser.</p>
                       ) : null}
                     </div>
                   </div>
