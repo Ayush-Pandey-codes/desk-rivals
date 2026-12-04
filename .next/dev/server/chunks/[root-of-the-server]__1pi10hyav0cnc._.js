@@ -218,6 +218,8 @@ __turbopack_async_result__();
 "use strict";
 
 __turbopack_context__.s([
+    "campaigns",
+    ()=>campaigns,
     "championships",
     ()=>championships,
     "dailyClaims",
@@ -242,6 +244,10 @@ __turbopack_context__.s([
     ()=>seasons,
     "sessions",
     ()=>sessions,
+    "tournamentParticipants",
+    ()=>tournamentParticipants,
+    "tournaments",
+    ()=>tournaments,
     "trophies",
     ()=>trophies,
     "userAchievements",
@@ -382,6 +388,13 @@ const rooms = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2
     }),
     status: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$text$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["text"])("status").notNull().default("open"),
     matchId: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$uuid$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["uuid"])("match_id"),
+    settings: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$jsonb$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["jsonb"])("settings").$type().notNull().default({
+        teamSize: 1,
+        maxPlayers: 2,
+        deskId: "oak",
+        rounds: 1,
+        stakes: false
+    }),
     createdAt: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$timestamp$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["timestamp"])("created_at").defaultNow().notNull(),
     updatedAt: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$timestamp$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["timestamp"])("updated_at").defaultNow().notNull()
 }, (t)=>[
@@ -406,7 +419,13 @@ const queueEntries = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_mo
     }),
     kind: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$text$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["text"])("kind").notNull(),
     rating: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$integer$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["integer"])("rating").notNull().default(1200),
-    joinedAt: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$timestamp$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["timestamp"])("joined_at").defaultNow().notNull()
+    joinedAt: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$timestamp$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["timestamp"])("joined_at").defaultNow().notNull(),
+    settings: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$jsonb$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["jsonb"])("settings").$type().default({
+        teamSize: 1,
+        deskId: "oak",
+        rounds: 1,
+        stakes: false
+    })
 });
 const friendships = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$table$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["pgTable"])("friendships", {
     id: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$uuid$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["uuid"])("id").defaultRandom().primaryKey(),
@@ -467,6 +486,50 @@ const dailyClaims = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_mod
     claimedAt: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$timestamp$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["timestamp"])("claimed_at").defaultNow().notNull()
 }, (t)=>[
         (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$indexes$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["uniqueIndex"])("daily_claims_unique_idx").on(t.userId, t.date, t.challengeId)
+    ]);
+const campaigns = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$table$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["pgTable"])("campaigns", {
+    id: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$uuid$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["uuid"])("id").defaultRandom().primaryKey(),
+    userId: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$uuid$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["uuid"])("user_id").notNull().references(()=>users.id, {
+        onDelete: "cascade"
+    }),
+    currentRivalIndex: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$integer$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["integer"])("current_rival_index").notNull().default(0),
+    beatenRivals: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$jsonb$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["jsonb"])("beaten_rivals").$type().notNull().default([]),
+    status: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$text$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["text"])("status").notNull().default("active"),
+    createdAt: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$timestamp$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["timestamp"])("created_at").defaultNow().notNull(),
+    updatedAt: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$timestamp$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["timestamp"])("updated_at").defaultNow().notNull()
+}, (t)=>[
+        (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$indexes$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["uniqueIndex"])("campaigns_user_idx").on(t.userId)
+    ]);
+const tournaments = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$table$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["pgTable"])("tournaments", {
+    id: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$uuid$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["uuid"])("id").defaultRandom().primaryKey(),
+    name: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$text$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["text"])("name").notNull(),
+    hostId: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$uuid$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["uuid"])("host_id").notNull().references(()=>users.id, {
+        onDelete: "cascade"
+    }),
+    size: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$integer$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["integer"])("size").notNull(),
+    status: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$text$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["text"])("status").notNull().default("registration"),
+    currentRound: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$integer$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["integer"])("current_round").notNull().default(0),
+    bracket: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$jsonb$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["jsonb"])("bracket").$type().notNull(),
+    createdAt: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$timestamp$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["timestamp"])("created_at").defaultNow().notNull(),
+    updatedAt: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$timestamp$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["timestamp"])("updated_at").defaultNow().notNull()
+}, (t)=>[
+        (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$indexes$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["index"])("tournaments_host_idx").on(t.hostId),
+        (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$indexes$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["index"])("tournaments_status_idx").on(t.status)
+    ]);
+const tournamentParticipants = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$table$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["pgTable"])("tournament_participants", {
+    id: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$uuid$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["uuid"])("id").defaultRandom().primaryKey(),
+    tournamentId: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$uuid$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["uuid"])("tournament_id").notNull().references(()=>tournaments.id, {
+        onDelete: "cascade"
+    }),
+    userId: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$uuid$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["uuid"])("user_id").notNull().references(()=>users.id, {
+        onDelete: "cascade"
+    }),
+    seed: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$integer$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["integer"])("seed").notNull(),
+    eliminated: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$boolean$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["boolean"])("eliminated").notNull().default(false),
+    placement: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$integer$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["integer"])("placement"),
+    joinedAt: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$timestamp$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["timestamp"])("joined_at").defaultNow().notNull()
+}, (t)=>[
+        (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$indexes$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["uniqueIndex"])("tournament_participants_unique_idx").on(t.tournamentId, t.userId)
     ]);
 const championships = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$table$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["pgTable"])("championships", {
     id: (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$pg$2d$core$2f$columns$2f$uuid$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["uuid"])("id").defaultRandom().primaryKey(),
@@ -1162,6 +1225,12 @@ async function createMatch(user, input) {
         seed,
         firstSeat,
         turnTimeMs: TURN_TIME[mode],
+        ...input.stakes !== undefined ? {
+            stakes: input.stakes
+        } : {},
+        ...input.mirror !== undefined ? {
+            mirror: input.mirror
+        } : {},
         ...challengeId ? {
             challengeId
         } : {}
@@ -1944,6 +2013,34 @@ async function doFinalize(m) {
             dailyCompleted: daily,
             capped
         });
+    }
+    // Pen stakes: winner takes a transferable pen from each loser.
+    if (cfg.stakes && winner !== null) {
+        const winnerSeat = cfg.seats.find((s)=>s.seat === winner);
+        const winnerUserId = winnerSeat?.userId ?? null;
+        if (winnerUserId) {
+            for (const s of cfg.seats){
+                if (s.kind !== "human" || !s.userId || s.seat === winner) continue;
+                const loserPens = await __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$index$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["db"].select({
+                    penId: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$schema$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["userPens"].penId
+                }).from(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$schema$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["userPens"]).where((0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$sql$2f$expressions$2f$conditions$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["eq"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$schema$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["userPens"].userId, s.userId));
+                const transferable = loserPens.map((p)=>p.penId).filter((id)=>!__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$shared$2f$pens$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["STARTER_PENS"].includes(id) && __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$shared$2f$pens$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["PENS"][id]);
+                if (transferable.length > 0) {
+                    const taken = transferable[Math.floor(Math.random() * transferable.length)];
+                    await __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$index$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["db"].delete(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$schema$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["userPens"]).where((0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$sql$2f$expressions$2f$conditions$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["and"])((0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$sql$2f$expressions$2f$conditions$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["eq"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$schema$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["userPens"].userId, s.userId), (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$sql$2f$expressions$2f$conditions$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["eq"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$schema$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["userPens"].penId, taken)));
+                    const alreadyOwned = await __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$index$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["db"].select({
+                        id: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$schema$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["userPens"].id
+                    }).from(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$schema$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["userPens"]).where((0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$sql$2f$expressions$2f$conditions$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["and"])((0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$sql$2f$expressions$2f$conditions$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["eq"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$schema$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["userPens"].userId, winnerUserId), (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$sql$2f$expressions$2f$conditions$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["eq"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$schema$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["userPens"].penId, taken))).limit(1);
+                    if (!alreadyOwned.length) {
+                        await __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$index$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["db"].insert(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$db$2f$schema$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["userPens"]).values({
+                            userId: winnerUserId,
+                            penId: taken,
+                            source: "won"
+                        });
+                    }
+                }
+            }
+        }
     }
     const now = new Date();
     const summary = {
@@ -3101,6 +3198,10 @@ __turbopack_context__.s([
     ()=>ACHIEVEMENTS,
     "ACHIEVEMENT_MAP",
     ()=>ACHIEVEMENT_MAP,
+    "CAMPAIGN_MAP",
+    ()=>CAMPAIGN_MAP,
+    "CAMPAIGN_RIVALS",
+    ()=>CAMPAIGN_RIVALS,
     "CHALLENGES",
     ()=>CHALLENGES,
     "CHALLENGE_MAP",
@@ -3815,6 +3916,155 @@ function softResetRating(rating) {
     return Math.round(START_RATING + (rating - START_RATING) * 0.5);
 }
 const SEASON_DAYS = 60;
+const CAMPAIGN_RIVALS = [
+    {
+        id: "bunty",
+        name: "Bunty",
+        avatar: "preset:dummy",
+        difficulty: "easy",
+        deskId: "oak",
+        penId: "classic_red",
+        penName: "Classic Red",
+        reward: {
+            coins: 50,
+            xp: 40
+        }
+    },
+    {
+        id: "chintu",
+        name: "Chintu",
+        avatar: "preset:cpu",
+        difficulty: "easy",
+        deskId: "oak",
+        penId: "classic_blue",
+        penName: "Classic Blue",
+        reward: {
+            coins: 60,
+            xp: 45
+        }
+    },
+    {
+        id: "pinky",
+        name: "Pinky",
+        avatar: "preset:rose",
+        difficulty: "easy",
+        deskId: "oak",
+        penId: "black_pro",
+        penName: "Black Pro",
+        reward: {
+            coins: 70,
+            xp: 50
+        }
+    },
+    {
+        id: "monu",
+        name: "Monu",
+        avatar: "preset:gold",
+        difficulty: "medium",
+        deskId: "walnut",
+        penId: "transparent_gel",
+        penName: "Transparent Gel",
+        reward: {
+            coins: 90,
+            xp: 70
+        }
+    },
+    {
+        id: "sonu",
+        name: "Sonu",
+        avatar: "preset:jade",
+        difficulty: "medium",
+        deskId: "walnut",
+        penId: "premium_silver",
+        penName: "Premium Silver",
+        reward: {
+            coins: 100,
+            xp: 80
+        }
+    },
+    {
+        id: "golu",
+        name: "Golu",
+        avatar: "preset:violet",
+        difficulty: "medium",
+        deskId: "maple",
+        penId: "heavy_metal",
+        penName: "Heavy Metal",
+        reward: {
+            coins: 110,
+            xp: 90
+        }
+    },
+    {
+        id: "tiny",
+        name: "Tiny",
+        avatar: "preset:slate",
+        difficulty: "hard",
+        deskId: "maple",
+        penId: "carbon_fiber",
+        penName: "Carbon Fiber",
+        reward: {
+            coins: 130,
+            xp: 100
+        }
+    },
+    {
+        id: "babloo",
+        name: "Babloo",
+        avatar: "preset:ink",
+        difficulty: "hard",
+        deskId: "oak",
+        penId: "vintage_fountain",
+        penName: "Vintage Fountain",
+        reward: {
+            coins: 150,
+            xp: 120
+        }
+    },
+    {
+        id: "mintu",
+        name: "Mintu",
+        avatar: "preset:nib",
+        difficulty: "hard",
+        deskId: "walnut",
+        penId: "midnight_sapphire",
+        penName: "Midnight Sapphire",
+        reward: {
+            coins: 170,
+            xp: 130
+        }
+    },
+    {
+        id: "raju",
+        name: "Raju",
+        avatar: "preset:principal",
+        difficulty: "hard",
+        deskId: "maple",
+        penId: "titanium_bolt",
+        penName: "Titanium Bolt",
+        reward: {
+            coins: 200,
+            xp: 150
+        }
+    },
+    {
+        id: "trimax_king",
+        name: "Trimax King",
+        avatar: "preset:dummy",
+        difficulty: "hard",
+        deskId: "oak",
+        penId: "gold_limited",
+        penName: "Gold Limited",
+        reward: {
+            coins: 500,
+            xp: 400
+        }
+    }
+];
+const CAMPAIGN_MAP = Object.fromEntries(CAMPAIGN_RIVALS.map((r)=>[
+        r.id,
+        r
+    ]));
 }),
 "[project]/src/shared/rules.ts [app-route] (ecmascript)", ((__turbopack_context__) => {
 "use strict";

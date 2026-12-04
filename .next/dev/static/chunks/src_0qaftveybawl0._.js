@@ -78,6 +78,7 @@ class MatchScene extends __TURBOPACK__imported__module__$5b$project$5d2f$node_mo
     baseZoom = 1;
     camY = 0;
     slideLevel = 0;
+    hudScheduled = false;
     constructor(setup){
         super({
             key: "MatchScene"
@@ -240,6 +241,15 @@ class MatchScene extends __TURBOPACK__imported__module__$5b$project$5d2f$node_mo
             paused: this.paused
         });
     }
+    /** Throttle HUD updates to one per animation frame so rapid pointer moves don't
+   *  force React to reconcile the whole match view at input rate. */ emitHudThrottled() {
+        if (this.hudScheduled) return;
+        this.hudScheduled = true;
+        requestAnimationFrame(()=>{
+            this.hudScheduled = false;
+            this.emitHud();
+        });
+    }
     /* ------------------------------------------------------------ input */ pick(pointer) {
         const wp = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
         let best = null;
@@ -309,7 +319,7 @@ class MatchScene extends __TURBOPACK__imported__module__$5b$project$5d2f$node_mo
         const dy = wp.y - aim.gy;
         const len = Math.hypot(dx, dy);
         const power = Math.min(1, len / __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$shared$2f$physics$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["MAX_DRAG"]);
-        if (Math.abs(power - aim.power) > 0.01) this.emitHud();
+        if (Math.abs(power - aim.power) > 0.01) this.emitHudThrottled();
         aim.px = wp.x;
         aim.py = wp.y;
         aim.power = power;

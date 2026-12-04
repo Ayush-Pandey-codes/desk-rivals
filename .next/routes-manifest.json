@@ -59,6 +59,12 @@
       "namedRegex": "^/api/auth(?:/)?$"
     },
     {
+      "page": "/api/campaign",
+      "regex": "^/api/campaign(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/campaign(?:/)?$"
+    },
+    {
       "page": "/api/compete",
       "regex": "^/api/compete(?:/)?$",
       "routeKeys": {},
@@ -117,6 +123,12 @@
       "regex": "^/api/social(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/social(?:/)?$"
+    },
+    {
+      "page": "/api/tournament",
+      "regex": "^/api/tournament(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/tournament(?:/)?$"
     }
   ],
   "dataRoutes": [],

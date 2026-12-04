@@ -79,6 +79,16 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../../src/app/api/campaign/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/campaign">> = Specific
+  const handler = {} as typeof import("../../../src/app/api/campaign/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../../src/app/api/compete/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/compete">> = Specific
@@ -183,6 +193,16 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/social">> = Specific
   const handler = {} as typeof import("../../../src/app/api/social/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../../src/app/api/tournament/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/tournament">> = Specific
+  const handler = {} as typeof import("../../../src/app/api/tournament/route.js")
   type __Check = __IsExpected<typeof handler>
   
   // @ts-ignore

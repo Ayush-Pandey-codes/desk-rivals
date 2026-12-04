@@ -1,0 +1,13 @@
+var R=require("../../../chunks/[turbopack]_runtime.js")("server/app/api/campaign/route.js")
+R.c("server/chunks/[root-of-the-server]__1oihc21i7u9ih._.js")
+R.c("server/chunks/src_shared_pens_ts_13zv2gho0q4nw._.js")
+R.c("server/chunks/node_modules_drizzle-orm_0py88krt_zggz._.js")
+R.c("server/chunks/src_db_schema_ts_1v71cyrqi2qt9._.js")
+R.c("server/chunks/_0avwcbik2i9ja._.js")
+R.c("server/chunks/_0d08nlqhe56u1._.js")
+R.c("server/chunks/[root-of-the-server]__0d3u4h11ez-lf._.js")
+R.c("server/chunks/node_modules_zod_v4_classic_external_0cradpuc4fjmm.js")
+R.c("server/chunks/_0gwv6a55di03e._.js")
+R.c("server/chunks/_next-internal_server_app_api_campaign_route_actions_010-lnkp6dstg.js")
+R.m(14023)
+module.exports=R.m(14023).exports

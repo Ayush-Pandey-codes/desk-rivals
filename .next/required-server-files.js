@@ -105,7 +105,7 @@ self.__SERVER_FILES_MANIFEST={
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "C:\\Users\\SHINYA\\Downloads\\desk-rivals-game-development (1)",
+    "outputFileTracingRoot": "C:\\Users\\SHINYA\\Downloads\\desk-rivals",
     "enablePrerenderSourceMaps": true,
     "cacheComponents": false,
     "cacheLife": {
@@ -334,13 +334,13 @@ self.__SERVER_FILES_MANIFEST={
     "htmlLimitedBots": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight",
     "bundlePagesRouterDependencies": false,
     "configFileName": "next.config.ts",
-    "repoRoot": "C:\\Users\\SHINYA\\Downloads\\desk-rivals-game-development (1)",
+    "repoRoot": "C:\\Users\\SHINYA\\Downloads\\desk-rivals",
     "turbopack": {
-      "root": "C:\\Users\\SHINYA\\Downloads\\desk-rivals-game-development (1)"
+      "root": "C:\\Users\\SHINYA\\Downloads\\desk-rivals"
     },
     "distDirRoot": ".next"
   },
-  "appDir": "C:\\Users\\SHINYA\\Downloads\\desk-rivals-game-development (1)",
+  "appDir": "C:\\Users\\SHINYA\\Downloads\\desk-rivals",
   "relativeAppDir": "",
   "files": [
     ".next\\package.json",
