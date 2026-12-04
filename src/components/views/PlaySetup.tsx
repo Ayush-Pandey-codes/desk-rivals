@@ -288,7 +288,7 @@ export function PlaySetup() {
           <Card className="p-4">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Pens per player</h2>
             <div className="mt-2 grid grid-cols-3 gap-2">
-              {[1, 3, 5].map((n) => (
+              {[1, 2, 3, 4, 5].map((n) => (
                 <Option key={n} active={teamSize === n} onClick={() => setTeamSize(n)} title={`${n}v${n}`} text={n === 1 ? "Duel" : n === 3 ? "Standard" : "Chaos"} />
               ))}
             </div>
