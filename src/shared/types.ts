@@ -193,6 +193,8 @@ export interface MatchConfig {
   challengeId?: string;
   championshipId?: string;
   round?: number;
+  stakes?: boolean;
+  mirror?: boolean;
 }
 
 export interface SeatResult {
@@ -389,6 +391,7 @@ export interface RoomView {
     maxPlayers: number;
     deskId: string;
     rounds: number;
+    stakes: boolean;
   };
 }
 

@@ -5,7 +5,7 @@ import { createMatch, getMatchView, listHistory } from "@/server/matches";
 export const dynamic = "force-dynamic";
 
 const createSchema = z.object({
-  mode: z.enum(["single", "local", "practice", "challenge"]),
+  mode: z.enum(["single", "local", "practice", "challenge", "online"]),
   teamSize: z.number().int().min(1).max(5).optional(),
   deskId: z.string().max(20).optional(),
   difficulty: z.enum(["easy", "medium", "hard"]).optional(),
@@ -16,6 +16,8 @@ const createSchema = z.object({
     .optional(),
   aiOpponents: z.array(z.enum(["easy", "medium", "hard"])).max(2).optional(),
   challengeId: z.string().max(40).optional(),
+  stakes: z.boolean().optional(),
+  mirror: z.boolean().optional(),
 });
 
 export async function GET() {

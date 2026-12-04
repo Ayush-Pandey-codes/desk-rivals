@@ -73,7 +73,7 @@ export async function getRoomView(me: UserRow, code?: string): Promise<RoomView 
   return cur ? buildView(cur.room, me.id) : null;
 }
 
-export async function createRoom(me: UserRow, settings?: { teamSize?: number; maxPlayers?: number; deskId?: string; rounds?: number }): Promise<RoomView> {
+export async function createRoom(me: UserRow, settings?: { teamSize?: number; maxPlayers?: number; deskId?: string; rounds?: number; stakes?: boolean }): Promise<RoomView> {
   if (me.isGuest) throw new HttpError(403, "Create an account to host a room");
   const existing = await membership(me.id);
   if (existing) return buildView(existing.room, me.id);
@@ -95,6 +95,7 @@ export async function createRoom(me: UserRow, settings?: { teamSize?: number; ma
         maxPlayers: settings?.maxPlayers ?? 2,
         deskId: settings?.deskId ?? "oak",
         rounds: settings?.rounds ?? 1,
+        stakes: settings?.stakes ?? false,
       },
     })
     .returning();
@@ -102,7 +103,7 @@ export async function createRoom(me: UserRow, settings?: { teamSize?: number; ma
   return buildView(room, me.id);
 }
 
-export async function updateRoomSettings(me: UserRow, settings: { teamSize?: number; maxPlayers?: number; deskId?: string; rounds?: number }): Promise<RoomView> {
+export async function updateRoomSettings(me: UserRow, settings: { teamSize?: number; maxPlayers?: number; deskId?: string; rounds?: number; stakes?: boolean }): Promise<RoomView> {
   const cur = await membership(me.id);
   if (!cur) throw new HttpError(404, "You are not in a room");
   if (cur.room.hostId !== me.id) throw new HttpError(403, "Only the host can change room settings");
@@ -114,6 +115,7 @@ export async function updateRoomSettings(me: UserRow, settings: { teamSize?: num
         maxPlayers: settings.maxPlayers ?? (cur.room.settings as { maxPlayers?: number })?.maxPlayers ?? 2,
         deskId: settings.deskId ?? (cur.room.settings as { deskId?: string })?.deskId ?? "oak",
         rounds: settings.rounds ?? (cur.room.settings as { rounds?: number })?.rounds ?? 1,
+        stakes: settings.stakes ?? (cur.room.settings as { stakes?: boolean })?.stakes ?? false,
       },
       updatedAt: new Date(),
     })
@@ -167,7 +169,7 @@ export async function setReady(me: UserRow, ready: boolean): Promise<RoomView> {
   return buildView(cur.room, me.id);
 }
 
-async function buildOnlineMatch(users: UserRow[], settings: { teamSize: number; deskId: string; rounds: number }, ranked: boolean): Promise<ServerMatch> {
+async function buildOnlineMatch(users: UserRow[], settings: { teamSize: number; deskId: string; rounds: number; stakes: boolean }, ranked: boolean): Promise<ServerMatch> {
   const order = [...users].sort(() => Math.random() - 0.5);
   const seats: SeatConfig[] = [];
   for (let i = 0; i < order.length; i++) {
@@ -191,6 +193,7 @@ async function buildOnlineMatch(users: UserRow[], settings: { teamSize: number; 
     firstSeat: Math.floor(Math.random() * seats.length),
     turnTimeMs: ranked ? 25000 : 30000,
     ...(settings.rounds > 1 ? { rounds: settings.rounds } : {}),
+    ...(settings.stakes ? { stakes: true } : {}),
   };
   return createConfiguredMatch(config, null);
 }
@@ -209,8 +212,8 @@ export async function startRoomMatch(me: UserRow): Promise<{ matchId: string }> 
   if (rows.some((r) => !r.member.ready && r.user.id !== cur.room.hostId)) {
     throw new HttpError(409, "All players must be ready");
   }
-  const settings = cur.room.settings as { teamSize: number; maxPlayers: number; deskId: string; rounds: number };
-  const m = await buildOnlineMatch(rows.map((r) => r.user), { teamSize: settings.teamSize, deskId: settings.deskId, rounds: settings.rounds }, false);
+  const settings = cur.room.settings as { teamSize: number; maxPlayers: number; deskId: string; rounds: number; stakes: boolean };
+  const m = await buildOnlineMatch(rows.map((r) => r.user), { teamSize: settings.teamSize, deskId: settings.deskId, rounds: settings.rounds, stakes: settings.stakes }, false);
   await db.update(rooms).set({ status: "in_match", matchId: m.id, updatedAt: new Date() }).where(eq(rooms.id, cur.room.id));
   publish(`room:${cur.room.code}`, "room:update", { code: cur.room.code, matchId: m.id });
   return { matchId: m.id };
@@ -268,7 +271,7 @@ export async function enqueue(
     queue().delete(me.id);
     await db.delete(queueEntries).where(inArray(queueEntries.userId, [me.id, partner.userId]));
     if (other && (kind !== "ranked" || !other.isGuest)) {
-      const m = await buildOnlineMatch([me, other], { teamSize: 1, deskId: "oak", rounds: 1 }, kind === "ranked");
+      const m = await buildOnlineMatch([me, other], { teamSize: 1, deskId: "oak", rounds: 1, stakes: false }, kind === "ranked");
       recent().set(me.id, { matchId: m.id, ts: now });
       recent().set(other.id, { matchId: m.id, ts: now });
       publish(`user:${me.id}`, "queue:matched", { matchId: m.id });

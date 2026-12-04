@@ -91,7 +91,7 @@ export interface ServerMatch {
 }
 
 export interface CreateMatchInput {
-  mode: "single" | "local" | "practice" | "challenge";
+  mode: "single" | "local" | "practice" | "challenge" | "online";
   teamSize?: number;
   deskId?: string;
   difficulty?: AiDifficulty;
@@ -99,6 +99,8 @@ export interface CreateMatchInput {
   localPlayers?: { name?: string; penIds?: string[] }[];
   aiOpponents?: AiDifficulty[];
   challengeId?: string;
+  stakes?: boolean;
+  mirror?: boolean;
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -320,6 +322,8 @@ export async function createMatch(user: UserRow, input: CreateMatchInput): Promi
     seed,
     firstSeat,
     turnTimeMs: TURN_TIME[mode],
+    ...(input.stakes !== undefined ? { stakes: input.stakes } : {}),
+    ...(input.mirror !== undefined ? { mirror: input.mirror } : {}),
     ...(challengeId ? { challengeId } : {}),
   };
   return createConfiguredMatch(config, user.id, challengeState);
@@ -1024,6 +1028,36 @@ async function doFinalize(m: ServerMatch): Promise<MatchSummary> {
     const unlocked = await grantAchievements(u.id);
     const daily = (await dailyProgress(u.id)).filter((d) => d.complete && !d.claimed).map((d) => d.id);
     rewards.push({ userId: u.id, xp, coins, levelBefore, levelAfter, achievements: unlocked, dailyCompleted: daily, capped });
+  }
+
+  // Pen stakes: winner takes a transferable pen from each loser.
+  if (cfg.stakes && winner !== null) {
+    const winnerSeat = cfg.seats.find((s) => s.seat === winner);
+    const winnerUserId = winnerSeat?.userId ?? null;
+    if (winnerUserId) {
+      for (const s of cfg.seats) {
+        if (s.kind !== "human" || !s.userId || s.seat === winner) continue;
+        const loserPens = await db
+          .select({ penId: userPens.penId })
+          .from(userPens)
+          .where(eq(userPens.userId, s.userId));
+        const transferable = loserPens
+          .map((p) => p.penId)
+          .filter((id) => !STARTER_PENS.includes(id) && PENS[id]);
+        if (transferable.length > 0) {
+          const taken = transferable[Math.floor(Math.random() * transferable.length)];
+          await db.delete(userPens).where(and(eq(userPens.userId, s.userId), eq(userPens.penId, taken)));
+          const alreadyOwned = await db
+            .select({ id: userPens.id })
+            .from(userPens)
+            .where(and(eq(userPens.userId, winnerUserId), eq(userPens.penId, taken)))
+            .limit(1);
+          if (!alreadyOwned.length) {
+            await db.insert(userPens).values({ userId: winnerUserId, penId: taken, source: "won" });
+          }
+        }
+      }
+    }
   }
 
   const now = new Date();

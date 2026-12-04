@@ -316,6 +316,30 @@ export function OnlineLobby() {
                         ))}
                       </div>
                     </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-[10px] text-muted uppercase">Stakes</label>
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => void act("settings", { action: "settings", stakes: "true" })}
+                          className={`rounded-lg px-2 py-1 text-xs font-medium transition ${
+                            room.settings?.stakes ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
+                          }`}
+                        >
+                          On
+                        </button>
+                        <button
+                          onClick={() => void act("settings", { action: "settings", stakes: "false" })}
+                          className={`rounded-lg px-2 py-1 text-xs font-medium transition ${
+                            !room.settings?.stakes ? "bg-gold text-[#23190a]" : "bg-panel2 text-muted hover:bg-panel2/80"
+                          }`}
+                        >
+                          Off
+                        </button>
+                      </div>
+                      {room.settings?.stakes ? (
+                        <p className="mt-1 text-[10px] text-goldsoft">Winner takes a pen from each loser.</p>
+                      ) : null}
+                    </div>
                   </div>
                 </div>
               ) : null}
