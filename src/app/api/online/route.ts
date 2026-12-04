@@ -21,8 +21,8 @@ const bodySchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("leave") }),
   z.object({ action: z.literal("ready"), ready: z.boolean() }),
   z.object({ action: z.literal("start") }),
-  z.object({ action: z.literal("settings"), teamSize: z.number().int().min(1).max(5).optional(), maxPlayers: z.number().int().min(2).max(4).optional(), deskId: z.string().optional(), rounds: z.number().int().min(1).max(5).optional(), stakes: z.enum(["true", "false"]).optional() }),
-  z.object({ action: z.literal("queue"), kind: z.enum(["casual", "ranked"]), teamSize: z.number().int().min(1).max(5).optional(), deskId: z.string().optional(), rounds: z.number().int().min(1).max(5).optional(), stakes: z.enum(["true", "false"]).optional() }),
+  z.object({ action: z.literal("settings"), teamSize: z.number().int().min(1).max(5).optional(), maxPlayers: z.number().int().min(2).max(4).optional(), deskId: z.string().optional(), rounds: z.number().int().min(1).max(5).optional(), stakes: z.boolean().optional() }),
+  z.object({ action: z.literal("queue"), kind: z.enum(["casual", "ranked"]), teamSize: z.number().int().min(1).max(5).optional(), deskId: z.string().optional(), rounds: z.number().int().min(1).max(5).optional(), stakes: z.boolean().optional() }),
   z.object({ action: z.literal("cancel") }),
 ]);
 
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
           maxPlayers: body.maxPlayers ? Number(body.maxPlayers) : undefined,
           deskId: body.deskId,
           rounds: body.rounds ? Number(body.rounds) : undefined,
-          stakes: body.stakes === "true",
+          stakes: body.stakes ?? false,
         }) });
       case "queue":
         rateLimit(`queue:${user.id}`, 40, 60_000);
@@ -73,7 +73,7 @@ export async function POST(req: Request) {
           teamSize: body.teamSize ? Number(body.teamSize) : undefined,
           deskId: body.deskId,
           rounds: body.rounds ? Number(body.rounds) : undefined,
-          stakes: body.stakes === "true",
+          stakes: body.stakes ?? false,
         }));
       case "cancel":
         await dequeue(user);

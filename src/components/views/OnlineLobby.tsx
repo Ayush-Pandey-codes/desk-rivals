@@ -358,7 +358,7 @@ export function OnlineLobby() {
                     </div>
                     <p className="mt-0.5 text-[10px] text-muted">1–5 pens per player</p>
                   </div>
-                  <div className="flex flex-col gap-1 min-w-0 col-span-2">
+                  <div className="flex flex-col gap-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] text-muted uppercase w-full">Desk</span>
                       <span className="flex-1 rounded-lg px-2 py-1 text-xs font-medium text-center border border-line bg-panel2 text-muted">Oak (fixed)</span>
